@@ -194,20 +194,34 @@ function findCloudflared() {
   const { execSync } = require("child_process");
   const fs = require("fs");
   const path = require("path");
+  const os = require("os");
 
-  // 1. Check if cloudflared is in PATH
+  // 1. Check if cloudflared is in PATH (cross-platform)
+  const lookup = process.platform === "win32" ? "where cloudflared" : "command -v cloudflared";
   try {
-    execSync("where cloudflared", { stdio: "ignore" });
-    return "cloudflared";
+    const found = execSync(lookup, { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim()
+      .split(/\r?\n/)[0]
+      .trim();
+    if (found) return found;
   } catch (_) { /* not in PATH */ }
 
   // 2. Common Windows install locations
-  const candidates = [
-    "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
-    "C:\\Program Files\\cloudflared\\cloudflared.exe",
-    "C:\\Program Files\\Cloudflare\\cloudflared\\cloudflared.exe",
-    path.join(process.env.USERPROFILE || "", ".cloudflared", "cloudflared.exe")
-  ];
+  const candidates = process.platform === "win32"
+    ? [
+        "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+        "C:\\Program Files\\cloudflared\\cloudflared.exe",
+        "C:\\Program Files\\Cloudflare\\cloudflared\\cloudflared.exe",
+        path.join(process.env.USERPROFILE || "", ".cloudflared", "cloudflared.exe")
+      ]
+    : [
+        "/usr/bin/cloudflared",
+        "/usr/local/bin/cloudflared",
+        "/snap/bin/cloudflared",
+        path.join(os.homedir(), ".local", "bin", "cloudflared"),
+        path.join(os.homedir(), ".cloudflared", "cloudflared")
+      ];
 
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
@@ -216,12 +230,15 @@ function findCloudflared() {
   return null;
 }
 
+const CLOUDFLARED_INSTALL_HINT =
+  "cloudflared is not installed. On Debian/Kali: curl -L -o cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && sudo dpkg -i cloudflared.deb (other platforms: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)";
+
 function startCloudflareTunnel(localUrl = "http://localhost:8080") {
   return new Promise((resolve, reject) => {
     const cfPath = findCloudflared();
 
     if (!cfPath) {
-      reject(new Error("cloudflared is not installed. Install it from: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation#install-via-msi"));
+      reject(new Error(CLOUDFLARED_INSTALL_HINT));
       return;
     }
 
@@ -259,7 +276,7 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
       if (!resolved) {
         resolved = true;
         if (err.code === "ENOENT") {
-          reject(new Error("cloudflared is not installed. Install it from: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation#install-via-msi"));
+          reject(new Error(CLOUDFLARED_INSTALL_HINT));
         } else {
           reject(new Error(`cloudflared failed to start: ${err.message}`));
         }
