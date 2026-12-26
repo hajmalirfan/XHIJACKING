@@ -1,393 +1,359 @@
-# Xhijacking
-Xhijacking is an enterprise-grade security awareness training framework designed to simulate realistic phishing attacks targeting camera permissions and user awareness
+# XHIJACKING
+
+**XHIJACKING** is a security awareness training framework for simulating realistic camera-permission phishing scenarios in authorized lab and training environments.
 
 <div align="center">
-  
-![Logo](images/xhijacking.svg)
+
+![XHIJACKING Logo](images/xhijacking.svg)
+
 [![GitHub Stars](https://img.shields.io/github/stars/hajmalirfan/XHIJACKING?style=for-the-badge&logo=github&color=00ff41&logoColor=white)](https://github.com/hajmalirfan/XHIJACKING)
 [![MIT License](https://img.shields.io/badge/License-MIT-00ff41?style=for-the-badge)](https://choosealicense.com/licenses/mit/)
-[![npm version](https://img.shields.io/npm/v/xhijacking?style=for-the-badge&color=00ff41)](https://www.npmjs.com/package/xhijacking)
-[![Node Version](https://img.shields.io/badge/Node.js-v14+-00ff41?style=for-the-badge&logo=node.js)](https://nodejs.org/)
-
-
+[![Node Version](https://img.shields.io/badge/Node.js-v18+-00ff41?style=for-the-badge&logo=node.js)](https://nodejs.org/)
 
 </div>
-<br>
 
-## 🎯 What is Xhijacking?
-
-**Xhijacking** is an enterprise-grade **security awareness training framework** designed to simulate realistic phishing attacks targeting camera permissions and user awareness. Built for ethical hackers, penetration testers, and security professionals, Xhijacking enables organizations to:
-
-✅ **Assess** employee awareness and susceptibility to social engineering  
-✅ **Train** teams on camera security risks and best practices  
-✅ **Simulate** realistic attack scenarios in controlled lab environments  
-✅ **Measure** security posture with detailed analytics and reporting  
-✅ **Educate** through hands-on, practical cybersecurity training  
-
-> 🚨 **DISCLAIMER**: This tool is strictly for **authorized security training**, **educational purposes**, and **lab environments only**. Unauthorized use is **illegal** and **unethical**. Always obtain proper authorization before testing.
+> **DISCLAIMER**
+> This tool is strictly for **authorized security awareness training**, **educational purposes**, and **controlled lab environments only**. Always obtain written permission before testing any system, network, or individual. Unauthorized use is illegal and unethical.
 
 ---
 
-## 📌 Features
+## Features
 
-- 📸 **Camera Phishing**  Create realistic camera capture pages for security awareness and testing.
-- 🖥️ **Admin Dashboard (GUI Panel)**  Manage campaigns, view logs, and monitor activity through a web-based interface.
-- 🤖 **Optional Telegram Relay**  Send real-time alerts and captured data to your own TELEGRAM_RELAY_URL endpoint if configured.
-- 🔄 **Bundled Templates**  Includes ready-to-use templates and optional sync from your own template repository.
-- 🗂️ **Campaign History & Logs**  View and manage previous campaigns with detailed activity records.
-- 🌐 **Automatic Port Forwarding (Local → Internet)**  Expose local services to the internet automatically for testing and demos.
-- 📍 **Consent-Based Location Share Demo**  A privacy-by-design awareness lab: a visitor must explicitly allow a one-time location share and can revoke it at any time. Opted-in coordinates appear on a Leaflet/OpenStreetMap dashboard. No IP address, camera, microphone, or device identifiers are collected by this module.
-
-<br>
-
-## ⚠️ Requirements
-
-- GIT CLI
-- Node JS
-- npm
-- cloudflared (CLI)
----
-
-### ✅ Supported Platforms
-
-| Platform        | Supported | Notes |
-|-----------------|-----------|-------|
-| **Debian / Kali / Ubuntu** | ✅ | Recommended for best compatibility |
-| **macOS**       | ✅ | Works well with Homebrew setup |
-| **Windows**     | ⚠️ Partial | Use WSL for best experience |
+- **Camera Permission Simulation** — Create training targets and serve realistic camera-permission pages using bundled templates.
+- **Admin Dashboard** — Self-hosted web panel at `http://localhost:5000` to view targets, captures, logs, templates, and settings.
+- **Bundled Templates** — Includes `discord`, `GoogleMeet`, `Instagram_Camera`, and `Telegram_Camera` templates out of the box.
+- **Consent-Based Location Share Demo** — A separate privacy-first awareness module where a visitor must explicitly consent before sharing a one-time location and can revoke it at any time.
+- **Optional Public Tunnel** — Automatically exposes the local server through a Cloudflare quick tunnel when `cloudflared` is installed.
+- **Optional Telegram Relay** — Sends capture alerts to a compatible relay endpoint when `TELEGRAM_RELAY_URL` is configured.
+- **Local Data Storage** — Targets, logs, captures, and location shares are stored locally.
 
 ---
 
-### 📦 Libraries Used
+## Requirements
 
-The project relies on the following Node.js packages:
+- **Node.js 18 or newer**
+- **npm**
+- **Git**
+- **cloudflared** *(optional — required only for public tunnel links)*
 
-- `axios` – HTTP client for API requests  
-- `bcrypt` – Secure password hashing  
-- `body-parser` – Parse incoming request bodies  
-- `cors` – Cross-origin request handling  
-- `crypto` – Cryptographic utilities  
-- `dotenv` – Environment variable management  
-- `express` – Web server framework  
-- `form-data` – Multipart form handling  
-- `jsonwebtoken` – JWT-based authentication  
-- `lowdb` – Lightweight JSON database  
-- `md5` – Legacy hashing (for compatibility)  
-- `multer` – File upload handling  
-- `uuid` – Unique ID generation  
+| Platform | Support | Notes |
+| --- | --- | --- |
+| Debian / Kali / Ubuntu | ✅ Recommended | Best compatibility |
+| macOS | ✅ Supported | Works with Homebrew setup |
+| Windows | ⚠️ Partial | Use WSL for the best experience |
 
-> 💡 **Tip:** Make sure you’re running a recent **Node.js LTS version (v18 or later)** for best stability and security.
+---
 
+## Installation
 
-
-<br>
-
-## ⚡Installation and Config
+### Option 1 — Clone from GitHub (recommended)
 
 ```bash
-# Install globally
-npm install xhijacking -g
-````
+git clone https://github.com/hajmalirfan/XHIJACKING.git
+cd XHIJACKING
+npm install
+```
+
+Start the tool:
 
 ```bash
-# Start the Xhijacking tool
+node xhijacking.js
+```
+
+or:
+
+```bash
+npm start
+```
+
+### Option 2 — Install from the project folder globally
+
+```bash
+npm install -g .
 xhijacking
 ```
 
-* With the tool running, open the local Admin dashboard: [`http://localhost:5000`](http://localhost:5000) and log in.
+### Optional: install cloudflared
 
-| Parameter  | Type     | Default Credentials   |
-| :--------- | :------- | :-------------------- |
-| `username` | `string` | `hajmalirfan`         |
-| `password` | `string` | `xhijacking@admin`    |
+`cloudflared` is needed only when you want a public HTTPS tunnel URL.
 
-> 🚨 **Note:**
-> The admin dashboard is served by the tool itself on `http://localhost:5000`.
-> If `db/maindb.json` already exists from an older version, the credentials stored there are used — update them from the dashboard or delete the file to reset to the defaults.
-
-After logging in with the default credentials, you can **update your username, password, and Telegram Chat ID** from the Admin Dashboard.
-
-<br>
-
-## 🤖 Telegram Notifications (Optional)
-
-Telegram alerts are disabled by default. To enable them, point the tool at your own compatible relay endpoint before starting:
+**Debian / Kali / Ubuntu:**
 
 ```bash
-export TELEGRAM_RELAY_URL="https://your-relay.example.com/send"
+curl -L -o cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i cloudflared.deb
+cloudflared --version
 ```
 
-Then open the **Admin Dashboard** → **Settings**, paste your **Chat ID**, and save. If `TELEGRAM_RELAY_URL` is not set, notifications are skipped safely.
+> On ARM64 systems, replace `cloudflared-linux-amd64.deb` with `cloudflared-linux-arm64.deb`.
 
-
-
-<br>
-
-
-## 📍 Consent-Based Location Share Demo
-
-This training lab demonstrates **privacy by design** for location sharing:
-
-1. From the main menu choose **`3` → Location Share Demo** and optionally enter a label.
-2. The CLI prints a **share link** (and a local URL plus an optional Cloudflare HTTPS tunnel link) and the **dashboard URL** (`http://localhost:8090/dashboard`).
-3. The visitor opens the share link, reads exactly what will be sent, ticks the consent box, and clicks **Allow & Share My Location**. Nothing is requested or sent on page load.
-4. The dashboard renders the consented snapshot on a **Leaflet + OpenStreetMap** map with a popup for each share, refreshing every 5 seconds.
-5. The visitor can click **Revoke my share**; the marker disappears from the dashboard immediately.
-
-Notes:
-
-- Browser geolocation requires a secure context — use `http://localhost:8090/share` or the HTTPS tunnel link (plain LAN `http://` IPs are blocked by browsers).
-- Only explicitly consented, non-revoked shares are stored, in `db/location-shares.json`.
-- The dashboard and full location feed are **restricted to localhost** for privacy; the tunnel only serves the consent page, consent submission, single-share status, and revoke endpoint.
-- This module is deliberately **not** connected to the phishing/template injection flow; it is a standalone awareness demonstration.
-- The map uses the locally installed `leaflet` package (`npm install`), with a CDN fallback if the local copy is missing.
+**Windows:** install from the [Cloudflare downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/). The tool checks PATH and common install locations automatically.
 
 ---
 
-## 📝 Templates
+## Admin Dashboard & Default Credentials
 
-Xhijacking ships with bundled templates in the repository `templates/` folder:
+When XHIJACKING starts, the admin dashboard is served locally on port `5000`:
 
-- `discord`
-- `GoogleMeet`
-- `Instagram_Camera`
-- `Telegram_Camera`
+- **URL:** `http://localhost:5000`
+- **Username:** `hajmalirfan`
+- **Password:** `xhijacking@admin`
 
-On first run, the bundled templates are copied into `~/xhijacking-templates/` automatically, so the tool works offline right away. Add your own template folders to `~/xhijacking-templates/` or to the repository `templates/` folder, or sync extra templates from your own git repository by setting an environment variable before starting:
+| Parameter | Type | Default Credentials |
+| --- | --- | --- |
+| `username` | string | `hajmalirfan` |
+| `password` | string | `xhijacking@admin` |
+
+> **Important:** If a `db/maindb.json` file already exists from a previous run, its stored credentials are used instead of the defaults. To reset to the default login, stop the tool and delete `db/maindb.json`, then start it again.
+
+You can change the username, password, and Telegram Chat ID after logging in from **Admin Dashboard → Settings**.
+
+The dashboard lets you:
+
+- View all targets and their capture counts
+- View captured photos for a target
+- Delete individual photos or entire targets
+- Check available templates
+- Update your admin username, password, and Chat ID
+
+---
+
+## Main Menu
+
+After starting the tool you will see:
+
+```text
+Main Menu
+┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ No. ┃ Option                   ┃
+┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 1   │ Create new Target        │
+│ 2   │ Select Existing Target   │
+│ 3   │ Location Share Demo      │
+│ 0   │ Quit                     │
+└─────┴──────────────────────────┘
+```
+
+| Option | Action |
+| --- | --- |
+| `1` | Create a new target and select a template |
+| `2` | Resume an existing target |
+| `3` | Start the consent-based Location Share Demo |
+| `0` | Quit |
+
+---
+
+## Usage — Camera Simulation Flow
+
+### Step 1 — Create a new target
+
+Choose **`1`** and enter a target name, for example `Bob`.
+
+A UUID and a `db/attacks/<uuid>.json` record are created for the target.
+
+### Step 2 — Select a template
+
+Choose one of the available templates. The bundled templates are:
+
+1. `discord`
+2. `GoogleMeet`
+3. `Instagram_Camera`
+4. `Telegram_Camera`
+
+Select the template number and wait for the phishing server to start.
+
+### Step 3 — Server starts
+
+XHIJACKING starts:
+
+- **Local server:** `http://localhost:8080/?uuid=<target-uuid>`
+- **Admin dashboard:** `http://localhost:5000`
+- **Public tunnel URL:** printed as a `https://...trycloudflare.com` link when `cloudflared` is available
+
+The public URL points to the local server on port `8080`.
+
+### Step 4 — Captures and logs
+
+When the target URL is opened:
+
+- Visits and user-agent details are logged
+- Camera permission is requested by the template page
+- Captured frames are submitted to `/submit`
+- Captured images are saved under `~/xhijacking-photos/<target-uuid>/`
+- Logs and media appear in the Admin Dashboard
+
+Stop the running phishing server by typing `x` and pressing Enter.
+
+---
+
+## Templates
+
+Bundled templates live in the repository's `templates/` folder. On first run they are automatically copied to:
+
+```text
+~/xhijacking-templates/
+```
+
+This folder is used as the local template directory. You can add custom templates directly to `~/xhijacking-templates/` or to the repository's `templates/` folder.
+
+### Custom template structure
+
+```text
+~/xhijacking-templates/
+└── your-template-name/
+    ├── index.html
+    └── other assets...
+```
+
+Every template folder **must contain an `index.html`** file.
+
+### Template naming rules
+
+- Use only letters, numbers, `_`, and `-`
+- No spaces or special characters
+- Do not duplicate template folder names
+
+### How templates work
+
+XHIJACKING serves the selected template folder, injects the camera-capture script into the page's HTML, and handles uploaded frames at `/submit`. Template authors only need to provide the page design and local assets.
+
+### Optional: sync templates from your own repository
 
 ```bash
 export XHIJACKING_TEMPLATES_REPO="https://github.com/<you>/<your-templates-repo>.git"
 ```
 
-If `XHIJACKING_TEMPLATES_REPO` is set, the tool clones it into a temporary folder and copies any new template folders into `~/xhijacking-templates/` without deleting your existing ones.
+When set, XHIJACKING clones that repository at startup and copies any new template folders into `~/xhijacking-templates/` without deleting existing templates.
 
 ---
 
-### 📂 Template Structure
+## Consent-Based Location Share Demo
 
-You can add your own custom templates by creating a new folder inside:
+This module is a standalone privacy-by-design training demonstration. It is **not** connected to the camera-simulation flow.
 
-```
-~/xhijacking-templates/
-```
+### How to use it
 
-Example structure:
+1. From the main menu choose **`3` — Location Share Demo**.
+2. Optionally enter a label for the share.
+3. The tool starts the demo server on port `8090` and prints:
+   - Local share page: `http://localhost:8090/share?label=<label>`
+   - Public HTTPS share page: `https://...trycloudflare.com/share?label=<label>` *(when cloudflared is available)*
+   - Local dashboard: `http://localhost:8090/dashboard`
+4. The visitor opens the share page, reads what will be shared, ticks the consent checkbox, and clicks **Allow & Share My Location**.
+5. The consented location appears on the Leaflet/OpenStreetMap dashboard, which refreshes every 5 seconds.
+6. The visitor can click **Revoke my share** to remove the marker immediately.
 
-```
-xhijacking-templates/
-├── your-template-name/
-│   ├── index.html
-│   └── index.css
-```
+### Privacy and security behavior
 
----
-### ⚠️ Naming Rules
+- **Nothing is requested on page load** — the browser Geolocation API is only called after explicit consent.
+- Only the consented latitude, longitude, accuracy, label, and timestamp are stored.
+- No IP address, camera, microphone, or device identifiers are collected by this module.
+- Shares are stored locally in `db/location-shares.json`.
+- The dashboard and full location feed are restricted to `localhost`; the public tunnel only exposes the share/consent flow and revoke endpoint.
+- Browser geolocation requires a secure context: use `http://localhost:8090` or the HTTPS tunnel URL.
 
-- Template folder names **must not contain spaces or special characters**.  
-- Only the following characters are supported:  
-  `A–Z`, `a–z`, `0–9`, `_` (underscore), `-` (hyphen)
-- Do **not** use the same name for multiple templates.
-
----
-
-### ⚙️ How Templates Work
-
-- The server automatically loads the correct template based on user input or the default configuration.
-- You **do not need to write any extra code** to access the camera or collect data.  
-- Xhijacking dynamically injects the required camera access logic into your templates and automatically handles routing to receive captured images.
-
-> 💡 **Tip:** Focus only on the HTML/CSS design of your template. The tool handles camera access and data collection for you.
-
-
-
-
-
-
-## ⚡ Quick Start
-
-To start a new campaign, simply run:
+You can change the demo port with:
 
 ```bash
-xhijacking
-````
-
-You will be greeted with the main menu:
-
-```bash
-┌──(Hacker@linux)-[~]
-└─$ xhijacking
-                                                                         v2.0
-
- ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗
-██╔════╝██╔══██╗████╗ ████║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝
-██║     ███████║██╔████╔██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
-██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
-╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
- ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @hajmalirfan
-                                                         Website: github.com/hajmalirfan
-
-            Main Menu
-┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ No. ┃ Option                   ┃
-┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ 1   │🎯 Create new Target      │
-│ 2   │📂 Select Existing Target │
-│ 0   │❌ Quit                   │
-└─────┴──────────────────────────┘
-
-👉 Select an option: 1
-👉 Enter target name: Bob
+export LOCATION_DEMO_PORT=8090
 ```
 
-### 🧭 Step 1: Create a New Target
-
-* Choose option **`1` – Create New Target**
-* Enter a name for your target (e.g., `Bob`)
-
 ---
 
-### 🎨 Step 2: Select a Template
+## Telegram Notifications (Optional)
 
-After creating a target, you will be prompted to choose a phishing template:
+Telegram alerts are disabled by default. To enable them, provide a compatible relay endpoint before starting:
 
 ```bash
-                                                                         v2.0
-
- ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗
-██╔════╝██╔══██╗████╗ ████║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝
-██║     ███████║██╔████╔██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
-██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
-╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
- ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @hajmalirfan
-                                                         Website: github.com/hajmalirfan
-
-
-       Select Template
-┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ No. ┃ Templates             ┃
-┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━┩
-│ 1   │ GoogleMeet            │
-│ 2   │ TikTok                │
-│ 3   │ instagram             │
-│ 4   │ instagramCamera       │
-│ 5   │ instagram_videocall   │
-│ 6   │ telegramCamera        │
-│ x   │ Previous Menu         │
-│ 0   │ ❌ Quit               │
-└─────┴───────────────────────┘
-
-👉 Select a template: 3
-Starting server ⠸
+export TELEGRAM_RELAY_URL="https://your-relay.example.com/send"
 ```
 
-* Select the template number you want to use (e.g., `3` for Instagram).
-* Once selected, the phishing server will start automatically.
+Then open **Admin Dashboard → Settings**, enter your **Telegram Chat ID**, and save. If `TELEGRAM_RELAY_URL` is not set, notifications are skipped safely.
 
 ---
 
-### 🚀 Step 3: Server Started
+## Environment Variables
 
-After the server starts, you will see output similar to the following:
+| Variable | Default | Description |
+| --- | --- | --- |
+| `XHIJACKING_TEMPLATES_REPO` | *(unset)* | Git repository URL containing extra templates to sync into `~/xhijacking-templates/` |
+| `TELEGRAM_RELAY_URL` | *(unset)* | Compatible relay endpoint for capture notifications |
+| `LOCATION_DEMO_PORT` | `8090` | Port for the Location Share Demo server |
+
+---
+
+## Data Locations
+
+| Path | Contents |
+| --- | --- |
+| `db/maindb.json` | Admin credentials, Chat ID, target index |
+| `db/attacks/<uuid>.json` | Target metadata and capture logs |
+| `db/location-shares.json` | Consented location shares |
+| `~/xhijacking-photos/<uuid>/` | Captured images |
+| `~/xhijacking-templates/` | Local template folders |
+
+`db/` and `~/xhijacking-photos/` are created automatically when needed. Runtime files are ignored by Git.
+
+---
+
+## Troubleshooting
+
+### `Cannot find module 'express'`
+
+Dependencies are not installed. Run:
 
 ```bash
-                                                                         v2.0
-
- ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗
-██╔════╝██╔══██╗████╗ ████║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝
-██║     ███████║██╔████╔██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
-██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
-╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
- ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @hajmalirfan
-                                                         Website: github.com/hajmalirfan
-
-[+] New Target Created: Bob
-[+] Bob UUID: 8ad78792-827e-43c0-b36e-4397c0b96e88
-[+] Template selected: instagram
-[+] Admin page URL: http://localhost:5000
-[+] Xhijacking server running at: http://localhost:8080/?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
-[+] Xhijacking server Target URL: https://convert-findings-founder-abroad.trycloudflare.com?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
-[+] Serving files from: /home/Hacker/xhijacking-templates/instagram
-[+] Created At: 2026-02-25 01:11:11
-
-[+] Enter x to stop the server
-[✓] Server running on port 8080
+cd XHIJACKING
+npm install
 ```
 
-* **Local URL:** Used for local testing
-* **Public URL:** Share this link with the target
-* **Admin Panel:** Monitor logs and captured data from the web dashboard
+### `cloudflared is not installed`
 
----
-
-### 📸 Step 4: Capture Logs & Media
-
-When a user opens the target URL, activity will be logged automatically:
+Install cloudflared using the commands in the [Requirements](#requirements) section, then verify:
 
 ```bash
-[+] User opened url /?uuid=03ed244c-c5d3-496d-becd-99ad13c00778
-[+] IP Address: ███████████████████
-[+] User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36
-[+] Log Timestamp: 2026-02-24T19:44:21.751Z
-[+] Saved file: /home/Hacker/xhijacking-photos/8ad78792-827e-43c0-b36e-4397c0b96e88/1771962261751.jpg
+cloudflared --version
 ```
 
-* Captured images are saved under:
+### Cloudflare Error 1033
+
+The tunnel process is not running or is stale. Restart XHIJACKING and use the **newest** printed `https://...trycloudflare.com` link. Keep the terminal running while testing; pressing `x` stops the tunnel.
+
+### Admin login does not accept the default credentials
+
+Delete the existing database file and restart:
 
 ```bash
-~/xhijacking-photos/<TARGET-UUID>/
+rm -f db/maindb.json
+node xhijacking.js
 ```
 
-* All logs and media can also be viewed in the **Admin Dashboard**.
+Then log in with:
+
+- **Username:** `hajmalirfan`
+- **Password:** `xhijacking@admin`
+
+### Captures are not visible in the dashboard
+
+Make sure the tool is still running, the dashboard is open at `http://localhost:5000`, and captured files exist under `~/xhijacking-photos/<target-uuid>/`.
 
 ---
 
-### ⛔ Stopping the Server
+## Author
 
-To stop the running server at any time: `x`
+**M. Hajmal Irfan**
 
-
----
-
-## 🔮 Planned Features
-
-> Coming Soon:
-
-* AI integration for webcloing and prompt to template designing
+- GitHub: [@hajmalirfan](https://github.com/hajmalirfan)
+- Repository: [hajmalirfan/XHIJACKING](https://github.com/hajmalirfan/XHIJACKING)
+- Email: [hajmalirfan@gmail.com](mailto:hajmalirfan@gmail.com)
 
 ---
 
-## 🎯 Our Mission
+## License
 
-Our mission is to make **cybersecurity simple, accessible, and easy for everyone**.
-
-We believe that while experienced hackers and security professionals may love the command line, **powerful tools shouldn’t be limited to complex commands and scripts**. Our goal is to build cybersecurity tools that are:
-
-- ✅ Easy to install  
-- 🧭 Simple to navigate  
-- 🔢 Menu-driven (numeric options instead of hard commands)  
-- 🖥️ Friendly for beginners with a clean GUI  
-- 🎓 Designed to help learners understand cybersecurity concepts easily  
-
-We aim to bridge the gap between **beginners and professionals** by creating tools that combine the **power of CLI** with the **simplicity of modern user interfaces**, making cybersecurity learning and practice more approachable for everyone.
-
-> 💡 *“Cybersecurity should be powerful, but it should also be simple.”*
-
-
-## 👨‍💻 Author
-
-**M. Hajmal Irfan**  
-- 🐙 GitHub: [@hajmalirfan](https://github.com/hajmalirfan)  
-- ✉️ Email: [hajmalirfan@gmail.com](mailto:hajmalirfan@gmail.com)  
-- 🛠️ Contributions: XHIJACKING CLI, database layer, APIs, authentication, admin dashboard, location-share demo, and maintenance  
-
-
-<hr />
+MIT License. See the [LICENSE](LICENSE) file for details.
 
 <p align="center">
   <em>Built by M. Hajmal Irfan — XHIJACKING.</em><br/>
   <a href="https://github.com/hajmalirfan/XHIJACKING">github.com/hajmalirfan/XHIJACKING</a>
 </p>
-
