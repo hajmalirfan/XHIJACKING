@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -45,8 +45,8 @@ ${ORANGE}
   ██╔██╗ ██╔══██║██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
  ██╔╝ ██╗██║  ██║██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
-                                                    ${RESET}     Author: @karthithehacker
-                                                         Website: karthithehacker.com
+                                                    ${RESET}     Author: @hajmalirfan
+                                                         Website: github.com/hajmalirfan
    
 `;
 
@@ -67,8 +67,8 @@ ${ORANGE}
   ██╔██╗ ██╔══██║██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
  ██╔╝ ██╗██║  ██║██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
-                                                    ${RESET}     Author: @karthithehacker
-                                                         Website: karthithehacker.com
+                                                    ${RESET}     Author: @hajmalirfan
+                                                         Website: github.com/hajmalirfan
 
        ${RED}     Main Menu             
 ${RESET}┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓

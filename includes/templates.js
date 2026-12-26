@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -33,7 +33,9 @@ const readline = require("readline");
 const { execSync } = require("child_process");
 const { get } = require('http');
 
-const TEMPLATE_REPO = "https://github.com/Cappricio-Securities/camjacking-templates.git";
+// Optional: point this at your own template repository via env var.
+// If unset, the tool uses the local ~/xhijacking-templates folder only.
+const TEMPLATE_REPO = process.env.XHIJACKING_TEMPLATES_REPO || "";
 
 
 
@@ -44,9 +46,15 @@ function ensureTemplatesRepo() {
   const tempPath = path.join(homeDir, "xhijacking-templates-latest");
 
   if (!fs.existsSync(templatesPath)) {
+    if (!TEMPLATE_REPO) {
+      fs.mkdirSync(templatesPath, { recursive: true });
+      console.log(`\n[i] Created templates folder: ${templatesPath}`);
+      console.log("[i] Add template folders there, or set XHIJACKING_TEMPLATES_REPO to a git repo URL to sync them automatically.");
+      return templatesPath;
+    }
     console.log("\n[+] Templates folder not found. Cloning fresh repo...");
     execSync(`git clone ${TEMPLATE_REPO} ${templatesPath}`, { stdio: "inherit" });
-  } else {
+  } else if (TEMPLATE_REPO) {
     console.log("\n[+] Templates folder exists. Fetching latest templates...");
 
     // Remove old temp folder if exists

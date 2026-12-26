@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -82,6 +82,7 @@ async function createattack(name, rl,mainMenu) {
   
   else {
     console.log("\n[!] Returning to previous menu...");
+    if (typeof mainMenu === "function") mainMenu();
   }
 
 }
@@ -106,7 +107,7 @@ async function resumeattack(name,template,uuid, currentDateTime,rl,mainMenu) {
     console.log(`\n[+] New Target Created: ${ORANGE}${name}${RESET}`);
     console.log(`[+] ${ORANGE}${name}${RESET} UUID: ${ORANGE}${uuid}${RESET}`);
     console.log(`[+] Template selected: ${ORANGE}${template}${RESET}`);
-    console.log(`[+] Admin page URL: ${ORANGE}https://cappriciosec.com/camjacking${RESET}`);
+    console.log(`[+] Admin page URL: ${ORANGE}http://localhost:5000${RESET}`);
     console.log(`[+] Xhijacking server running at: ${ORANGE}http://localhost:8080/?uuid=${uuid}${RESET}`);
 
     if (publicUrl) {

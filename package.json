@@ -20,9 +20,9 @@
     "url": "https://github.com/hajmalirfan/XHIJACKING/issues"
   },
   "author": {
-    "name": "Karthikeyan V (karthithehacker)",
-    "email": "contact@karthithehacker.com",
-    "url": "https://karthithehacker.com"
+    "name": "M. Hajmal Irfan",
+    "email": "hajmalirfan@gmail.com",
+    "url": "https://github.com/hajmalirfan"
   },
   "license": "MIT",
   "keywords": [
@@ -45,8 +45,8 @@
     "kali linux tools",
     "pentest toolkit",
     "security testing",
-    "cappricio securities",
-    "karthithehacker"
+    "hajmal irfan",
+    "hajmalirfan"
   ],
   "files": [
     "xhijacking.js",

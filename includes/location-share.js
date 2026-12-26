@@ -2,6 +2,7 @@
 /**
  * Location Share Demo (Consent-Based) - Xhijacking training module
  * --------------------------------------------------------------
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * A privacy-by-design demonstration for security awareness labs.
  *
  * How it works:

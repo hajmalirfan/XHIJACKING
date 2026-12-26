@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XHIJACKING — Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #0f172a;
+      --border: #24304a;
+      --text: #e6ecf7;
+      --muted: #93a1bc;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1100px 550px at 50% -10%, #16233f 0%, var(--bg) 60%);
+      color: var(--text);
+    }
+    .hidden { display: none !important; }
+    .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .login-card { width: 100%; max-width: 420px; }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 14px 0 6px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:hover { background: #4ade80; }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+    .btn-sm { padding: 7px 11px; font-size: 13px; }
+    .wide { width: 100%; margin-top: 18px; }
+    .msg { margin-top: 14px; font-size: 13.5px; line-height: 1.5; min-height: 20px; }
+    .msg.err { color: #fecaca; }
+    .msg.ok { color: #bbf7d0; }
+    /* App layout */
+    header.topbar {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 12px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    header.topbar .brand { margin: 0; font-size: 17px; }
+    header.topbar .who { color: var(--muted); font-size: 13px; }
+    .spacer { flex: 1; }
+    main { max-width: 1180px; margin: 0 auto; padding: 22px; display: grid; gap: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat .v { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    section.card { padding: 18px 20px; }
+    section.card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 14px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .row .field { flex: 1; min-width: 170px; }
+    .row .field label { margin-top: 0; }
+    .attack {
+      border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .attack .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .attack .name { font-weight: 700; font-size: 15px; }
+    .tag { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .tag.tpl { color: #93c5fd; border-color: rgba(147, 197, 253, 0.35); }
+    .meta { color: var(--muted); font-size: 12.5px; line-height: 1.6; word-break: break-word; }
+    .attack .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .empty { color: var(--muted); font-size: 13.5px; border: 1px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; }
+    .captures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .capture { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+    .capture img { display: block; width: 100%; height: 140px; object-fit: cover; background: #000; }
+    .capture .cap-info { padding: 9px 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; word-break: break-word; }
+    .capture .cap-info button { margin-top: 7px; }
+    .tpl-list { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginView" class="center">
+    <form id="loginForm" class="card login-card" autocomplete="off">
+      <h1 class="brand">XHIJACKING</h1>
+      <p class="sub">Admin Dashboard — sign in to manage targets and captures</p>
+      <label for="loginUser">Username</label>
+      <input id="loginUser" name="username" type="text" required />
+      <label for="loginPass">Password</label>
+      <input id="loginPass" name="password" type="password" required />
+      <button type="submit" class="btn-primary wide" id="loginBtn">Sign in</button>
+      <div id="loginMsg" class="msg"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <h1 class="brand">XHIJACKING</h1>
+      <span class="who">Admin: <strong id="whoUser">—</strong></span>
+      <span class="spacer"></span>
+      <button id="refreshBtn" class="btn-ghost btn-sm">Refresh</button>
+      <button id="logoutBtn" class="btn-ghost btn-sm">Logout</button>
+    </header>
+
+    <main>
+      <div class="stats">
+        <div class="stat"><div class="k">Targets</div><div class="v" id="statAttacks">0</div></div>
+        <div class="stat"><div class="k">Captured files</div><div class="v" id="statCaptures">0</div></div>
+        <div class="stat"><div class="k">Templates available</div><div class="v" id="statTemplates">0</div></div>
+        <div class="stat"><div class="k">Telegram relay</div><div class="v" id="statChat" style="font-size: 15px; margin-top: 10px;">—</div></div>
+      </div>
+
+      <section class="card">
+        <h2>Targets</h2>
+        <div id="attacksList"><div class="empty">Loading targets…</div></div>
+      </section>
+
+      <section class="card hidden" id="capturesPanel">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;" id="capturesTitle">Captures</h2>
+          <span class="spacer" style="flex:1;"></span>
+          <button id="closeCaptures" class="btn-ghost btn-sm">Close</button>
+        </div>
+        <div id="capturesBody"></div>
+      </section>
+
+      <section class="card">
+        <h2>Settings</h2>
+        <form id="settingsForm" autocomplete="off">
+          <div class="row">
+            <div class="field">
+              <label for="setUser">Username</label>
+              <input id="setUser" type="text" />
+            </div>
+            <div class="field">
+              <label for="setChat">Telegram Chat ID (optional)</label>
+              <input id="setChat" type="text" placeholder="Only needed with TELEGRAM_RELAY_URL" />
+            </div>
+            <div class="field">
+              <label for="setPass">New password (leave blank to keep)</label>
+              <input id="setPass" type="password" autocomplete="new-password" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:14px;">Save settings</button>
+          <div id="settingsMsg" class="msg"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Templates (local folder)</h2>
+        <div id="templatesInfo" class="tpl-list">Loading…</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = "xhijacking.adminToken";
+      let token = "";
+      try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch (_) {}
+
+      const $ = (id) => document.getElementById(id);
+      const loginView = $("loginView"), appView = $("appView");
+
+      function setMsg(el, text, kind) {
+        el.textContent = text || "";
+        el.className = "msg" + (kind ? " " + kind : "");
+      }
+
+      async function api(path, options) {
+        const opts = Object.assign({}, options || {});
+        const headers = Object.assign({}, opts.headers || {});
+        if (token) headers.Authorization = "Bearer " + token;
+        if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+        const res = await fetch(path, Object.assign({}, opts, { headers }));
+        const ct = res.headers.get("content-type") || "";
+        let data = null;
+        if (ct.includes("application/json")) data = await res.json();
+        else data = await res.text();
+        if (!res.ok) {
+          const msg = (data && typeof data === "object" && (data.error || data.message)) || "Request failed (" + res.status + ")";
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      function fmt(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        return isNaN(d.getTime()) ? String(ts) : d.toLocaleString();
+      }
+
+      function showLogin() {
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+      }
+
+      async function showApp() {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        await refreshAll();
+      }
+
+      async function refreshAll() {
+        await Promise.allSettled([loadAdmin(), loadAttacks(), loadTemplates()]);
+      }
+
+      async function loadAdmin() {
+        const data = await api("/admin");
+        $("whoUser").textContent = data.username || "admin";
+        $("setUser").value = data.username || "";
+        $("setChat").value = data.chatid || "";
+        $("statChat").textContent = data.chatid ? "Configured" : "Not configured";
+      }
+
+      async function loadTemplates() {
+        const box = $("templatesInfo");
+        try {
+          const data = await api("/templates/local");
+          const list = Array.isArray(data.templates) ? data.templates : [];
+          $("statTemplates").textContent = String(data.count != null ? data.count : list.length);
+          if (!list.length) {
+            box.textContent = "No templates found yet. Add folders under ~/xhijacking-templates/ (or set XHIJACKING_TEMPLATES_REPO).";
+          } else {
+            box.textContent = list.join(", ");
+          }
+        } catch (e) {
+          box.textContent = "Could not load templates: " + e.message;
+        }
+      }
+
+      async function loadAttacks() {
+        const listEl = $("attacksList");
+        try {
+          const attacks = await api("/fetch");
+          const arr = Array.isArray(attacks) ? attacks : [];
+          $("statAttacks").textContent = String(arr.length);
+          let captureCount = 0;
+          arr.forEach((a) => {
+            const logs = Array.isArray(a.logs) ? a.logs : [];
+            captureCount += logs.filter((l) => l && l.filename).length;
+          });
+          $("statCaptures").textContent = String(captureCount);
+
+          listEl.textContent = "";
+          if (!arr.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "No targets yet. Create one from the CLI (option 1).";
+            listEl.appendChild(empty);
+            return;
+          }
+
+          arr.forEach((a) => {
+            const logs = Array.isArray(a.logs) ? a.logs : [];
+            const images = logs.filter((l) => l && l.filename).length;
+
+            const item = document.createElement("div");
+            item.className = "attack";
+
+            const head = document.createElement("div");
+            head.className = "head";
+            const name = document.createElement("span");
+            name.className = "name";
+            name.textContent = a.name || "(unnamed)";
+            head.appendChild(name);
+            if (a.template) {
+              const tpl = document.createElement("span");
+              tpl.className = "tag tpl";
+              tpl.textContent = a.template;
+              head.appendChild(tpl);
+            }
+            const imgTag = document.createElement("span");
+            imgTag.className = "tag";
+            imgTag.textContent = images + " capture" + (images === 1 ? "" : "s");
+            head.appendChild(imgTag);
+            item.appendChild(head);
+
+            const m1 = document.createElement("div");
+            m1.className = "meta";
+            m1.textContent = "UUID: " + (a.uuid || "—");
+            item.appendChild(m1);
+            const m2 = document.createElement("div");
+            m2.className = "meta";
+            m2.textContent = "Created: " + fmt(a.createdAt) + " · Last used: " + fmt(a.lastUsed);
+            item.appendChild(m2);
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const viewBtn = document.createElement("button");
+            viewBtn.className = "btn-ghost btn-sm";
+            viewBtn.textContent = "View captures";
+            viewBtn.addEventListener("click", () => openCaptures(a));
+            actions.appendChild(viewBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-danger btn-sm";
+            delBtn.textContent = "Delete target";
+            delBtn.addEventListener("click", async () => {
+              if (!confirm("Delete target \"" + (a.name || a.uuid) + "\" and all its captures?")) return;
+              delBtn.disabled = true;
+              try {
+                await api("/attack/" + encodeURIComponent(a.uuid), { method: "DELETE" });
+                if ($("capturesPanel").dataset.uuid === a.uuid) closeCaptures();
+                await loadAttacks();
+              } catch (e) {
+                alert("Delete failed: " + e.message);
+                delBtn.disabled = false;
+              }
+            });
+            actions.appendChild(delBtn);
+            item.appendChild(actions);
+
+            listEl.appendChild(item);
+          });
+        } catch (e) {
+          listEl.textContent = "";
+          const err = document.createElement("div");
+          err.className = "empty";
+          err.textContent = "Could not load targets: " + e.message;
+          listEl.appendChild(err);
+        }
+      }
+
+      function closeCaptures() {
+        $("capturesPanel").classList.add("hidden");
+        delete $("capturesPanel").dataset.uuid;
+        $("capturesBody").textContent = "";
+      }
+
+      async function openCaptures(attack) {
+        const panel = $("capturesPanel");
+        panel.classList.remove("hidden");
+        panel.dataset.uuid = attack.uuid;
+        $("capturesTitle").textContent = "Captures — " + (attack.name || attack.uuid);
+        const body = $("capturesBody");
+        body.textContent = "Loading…";
+        try {
+          const data = await api("/attack/" + encodeURIComponent(attack.uuid) + "/pic");
+          const images = Array.isArray(data.images) ? data.images : [];
+          body.textContent = "";
+          if (!images.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "No captures yet for this target.";
+            body.appendChild(empty);
+            return;
+          }
+          const grid = document.createElement("div");
+          grid.className = "captures-grid";
+          images.forEach((img) => {
+            const card = document.createElement("div");
+            card.className = "capture";
+            const im = document.createElement("img");
+            im.src = img.url;
+            im.alt = "Capture " + img.filename;
+            im.loading = "lazy";
+            card.appendChild(im);
+
+            const info = document.createElement("div");
+            info.className = "cap-info";
+            const l1 = document.createElement("div");
+            l1.textContent = img.filename;
+            info.appendChild(l1);
+            const l2 = document.createElement("div");
+            l2.textContent = fmt(img.capturedAt || img.at);
+            info.appendChild(l2);
+            if (img.ip) {
+              const l3 = document.createElement("div");
+              l3.textContent = img.ip;
+              info.appendChild(l3);
+            }
+            const del = document.createElement("button");
+            del.className = "btn-danger btn-sm";
+            del.textContent = "Delete photo";
+            del.addEventListener("click", async () => {
+              if (!confirm("Delete this captured photo?")) return;
+              del.disabled = true;
+              try {
+                await api(
+                  "/attack/" + encodeURIComponent(attack.uuid) + "/pic/" + encodeURIComponent(img.filename),
+                  { method: "DELETE" }
+                );
+                await openCaptures(attack);
+                await loadAttacks();
+              } catch (e) {
+                alert("Delete failed: " + e.message);
+                del.disabled = false;
+              }
+            });
+            info.appendChild(del);
+            card.appendChild(info);
+            grid.appendChild(card);
+          });
+          body.appendChild(grid);
+        } catch (e) {
+          body.textContent = "Could not load captures: " + e.message;
+        }
+      }
+
+      // Login
+      $("loginForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const btn = $("loginBtn");
+        btn.disabled = true;
+        setMsg($("loginMsg"), "");
+        try {
+          const data = await api("/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("loginUser").value.trim(),
+              password: $("loginPass").value
+            })
+          });
+          if (!data.token) throw new Error("No token returned");
+          token = data.token;
+          try { localStorage.setItem(TOKEN_KEY, token); } catch (_) {}
+          $("loginPass").value = "";
+          await showApp();
+        } catch (e) {
+          setMsg($("loginMsg"), e.message || "Login failed", "err");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("logoutBtn").addEventListener("click", () => {
+        token = "";
+        try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+        closeCaptures();
+        showLogin();
+      });
+
+      $("refreshBtn").addEventListener("click", refreshAll);
+      $("closeCaptures").addEventListener("click", closeCaptures);
+
+      $("settingsForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const msgEl = $("settingsMsg");
+        setMsg(msgEl, "");
+        const body = {
+          username: $("setUser").value.trim(),
+          chatid: $("setChat").value.trim()
+        };
+        const pass = $("setPass").value;
+        if (pass) body.password = pass;
+        try {
+          await api("/update", { method: "POST", body: JSON.stringify(body) });
+          $("setPass").value = "";
+          setMsg(msgEl, "Settings saved.", "ok");
+          await loadAdmin();
+        } catch (e) {
+          setMsg(msgEl, "Save failed: " + e.message, "err");
+        }
+      });
+
+      // Restore session if a token is stored
+      (async function init() {
+        if (!token) return showLogin();
+        try {
+          await api("/admin");
+          await showApp();
+        } catch (_) {
+          token = "";
+          try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+          showLogin();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

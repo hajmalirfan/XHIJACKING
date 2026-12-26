@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -41,6 +41,11 @@ async function sendToPhp({
   template,
   publicurl
 }) {
+  // ✅ Relay endpoint is optional: skip when it is not configured
+  if (!endpoint || String(endpoint).trim() === "") {
+    return { skipped: true, reason: "TELEGRAM_RELAY_URL not configured" };
+  }
+
   // ✅ Validate chatid before doing anything
   if (!chatid || String(chatid).trim() === "") {
     return { skipped: true, reason: "Chat ID not configured" };

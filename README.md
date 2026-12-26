@@ -3,8 +3,8 @@ Xhijacking is an enterprise-grade security awareness training framework designed
 
 <div align="center">
   
-![Logo](images/xhijacking.png)
-[![GitHub Stars](https://img.shields.io/github/stars/karthi-the-hacker/xhijacking?style=for-the-badge&logo=github&color=00ff41&logoColor=white)](https://github.com/hajmalirfan/XHIJACKING)
+![Logo](images/xhijacking.svg)
+[![GitHub Stars](https://img.shields.io/github/stars/hajmalirfan/XHIJACKING?style=for-the-badge&logo=github&color=00ff41&logoColor=white)](https://github.com/hajmalirfan/XHIJACKING)
 [![MIT License](https://img.shields.io/badge/License-MIT-00ff41?style=for-the-badge)](https://choosealicense.com/licenses/mit/)
 [![npm version](https://img.shields.io/npm/v/xhijacking?style=for-the-badge&color=00ff41)](https://www.npmjs.com/package/xhijacking)
 [![Node Version](https://img.shields.io/badge/Node.js-v14+-00ff41?style=for-the-badge&logo=node.js)](https://nodejs.org/)
@@ -32,7 +32,7 @@ Xhijacking is an enterprise-grade security awareness training framework designed
 
 - 📸 **Camera Phishing**  Create realistic camera capture pages for security awareness and testing.
 - 🖥️ **Admin Dashboard (GUI Panel)**  Manage campaigns, view logs, and monitor activity through a web-based interface.
-- 🤖 **Telegram Bot Integration**  Receive real-time alerts and captured data directly on Telegram.
+- 🤖 **Optional Telegram Relay**  Send real-time alerts and captured data to your own TELEGRAM_RELAY_URL endpoint if configured.
 - 🔄 **Template Auto-Updating**  Automatically fetch and update phishing templates with the latest designs.
 - 🗂️ **Campaign History & Logs**  View and manage previous campaigns with detailed activity records.
 - 🌐 **Automatic Port Forwarding (Local → Internet)**  Expose local services to the internet automatically for testing and demos.
@@ -94,36 +94,30 @@ npm install xhijacking -g
 xhijacking
 ```
 
-* Open the Admin page: `https://cappriciosec.com/camjacking`
-  👉 [Click here to open](https://cappriciosec.com/camjacking) and log in.
+* With the tool running, open the local Admin dashboard: [`http://localhost:5000`](http://localhost:5000) and log in.
 
 | Parameter  | Type     | Default Credentials   |
 | :--------- | :------- | :-------------------- |
-| `username` | `string` | `cappriciosec`        |
-| `password` | `string` | `cappriciosec@hacker` |
+| `username` | `string` | `hajmalirfan`         |
+| `password` | `string` | `xhijacking@admin`    |
 
 > 🚨 **Note:**
-> Before opening the webpage, make sure the **Xhijacking tool is running locally**.
-> This URL internally checks `http://localhost:5000` to verify whether the service is running.
->
-> * If the local service is running, the **login page** will be displayed.
-> * If it is not running, you will be **redirected to the landing page**.
+> The admin dashboard is served by the tool itself on `http://localhost:5000`.
+> If `db/maindb.json` already exists from an older version, the credentials stored there are used — update them from the dashboard or delete the file to reset to the defaults.
 
-After logging in with the default credentials, you can **update your username and password** from the Admin Dashboard.
+After logging in with the default credentials, you can **update your username, password, and Telegram Chat ID** from the Admin Dashboard.
 
 <br>
 
-## 🤖 Configure Telegram Bot
+## 🤖 Telegram Notifications (Optional)
 
-* Open Telegram and search for
-  👉 [`@CappricioSecuritiesTools_bot`](https://web.telegram.org/k/#@CappricioSecuritiesTools_bot)
+Telegram alerts are disabled by default. To enable them, point the tool at your own compatible relay endpoint before starting:
 
-* Click **Start** or send `/start`, then tap the **Get Chat ID** button.
-* Copy the **Chat ID** shown by the bot.
-* Go back to the **Admin Dashboard** → Profile / Settings →
-  Paste the Chat ID and **save** your profile.
+```bash
+export TELEGRAM_RELAY_URL="https://your-relay.example.com/send"
+```
 
-> 💡 **Tip:** Once configured, you’ll receive real-time notifications and alerts from Xhijacking directly in Telegram.
+Then open the **Admin Dashboard** → **Settings**, paste your **Chat ID**, and save. If `TELEGRAM_RELAY_URL` is not set, notifications are skipped safely.
 
 
 
@@ -152,13 +146,13 @@ Notes:
 
 ## 📝 Adding Custom Templates
 
-When the Xhijacking tool starts, it automatically clones the template repository from:  
-`https://github.com/Cappricio-Securities/camjacking-templates`  
-into the local directory: `~/xhijacking-templates/`
+Templates live in a local folder: `~/xhijacking-templates/`. On first run the folder is created automatically. Add your own template folders there, or sync them from your own git repository by setting an environment variable before starting:
 
+```bash
+export XHIJACKING_TEMPLATES_REPO="https://github.com/<you>/<your-templates-repo>.git"
+```
 
-If you already have custom templates in this folder, **they will not be deleted**.  
-Your existing templates will be preserved, and newly updated templates from the repository will be added automatically.
+If `XHIJACKING_TEMPLATES_REPO` is set, the tool clones it into a temporary folder and copies any new template folders into `~/xhijacking-templates/` without deleting your existing ones.
 
 ---
 
@@ -180,7 +174,6 @@ xhijacking-templates/
 ```
 
 ---
-You can find the complete setup instructions in this repository: `https://github.com/Cappricio-Securities/camjacking-templates`  👉 [`Clickme`](https://github.com/Cappricio-Securities/camjacking-templates)
 ### ⚠️ Naming Rules
 
 - Template folder names **must not contain spaces or special characters**.  
@@ -224,8 +217,8 @@ You will be greeted with the main menu:
 ██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
 ╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
  ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @karthithehacker
-                                                         Website: karthithehacker.com
+                                                         Author: @hajmalirfan
+                                                         Website: github.com/hajmalirfan
 
             Main Menu
 ┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
@@ -260,8 +253,8 @@ After creating a target, you will be prompted to choose a phishing template:
 ██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
 ╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
  ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @karthithehacker
-                                                         Website: karthithehacker.com
+                                                         Author: @hajmalirfan
+                                                         Website: github.com/hajmalirfan
 
 
        Select Template
@@ -300,13 +293,13 @@ After the server starts, you will see output similar to the following:
 ██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
 ╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
  ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
-                                                         Author: @karthithehacker
-                                                         Website: karthithehacker.com
+                                                         Author: @hajmalirfan
+                                                         Website: github.com/hajmalirfan
 
 [+] New Target Created: Bob
 [+] Bob UUID: 8ad78792-827e-43c0-b36e-4397c0b96e88
 [+] Template selected: instagram
-[+] Admin page URL: https://cappriciosec.com/camjacking/
+[+] Admin page URL: http://localhost:5000
 [+] Xhijacking server running at: http://localhost:8080/?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
 [+] Xhijacking server Target URL: https://convert-findings-founder-abroad.trycloudflare.com?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
 [+] Serving files from: /home/Hacker/xhijacking-templates/instagram
@@ -376,25 +369,18 @@ We aim to bridge the gap between **beginners and professionals** by creating too
 > 💡 *“Cybersecurity should be powerful, but it should also be simple.”*
 
 
-## 👨‍💻 Authors
+## 👨‍💻 Author
 
-**KarthiTheHacker**  
-- 🌐 Website: [karthithehacker.com](https://karthithehacker.com)  
-- 🐙 GitHub: [@karthi-the-hacker](https://github.com/karthi-the-hacker)  
-- 🛠️ Contributions: Core CLI, database layer, APIs, authentication, and core backend logic  
-
-**Akash K**  
-- 🐙 GitHub: [@Ak4sh2523](https://github.com/Ak4sh2523)  
-- 💼 LinkedIn: [Akash K](https://www.linkedin.com/in/akash-k-83223b224/)  
-- 🎨 Contributions: GUI/UI design, phishing templates, and Admin Dashboard frontend  
+**M. Hajmal Irfan**  
+- 🐙 GitHub: [@hajmalirfan](https://github.com/hajmalirfan)  
+- ✉️ Email: [hajmalirfan@gmail.com](mailto:hajmalirfan@gmail.com)  
+- 🛠️ Contributions: XHIJACKING CLI, database layer, APIs, authentication, admin dashboard, location-share demo, and maintenance  
 
 
 <hr />
 
 <p align="center">
-<  <em>Built by hackers who care about security — Team Cappricio Securities.</em> /><br/> 
-  <a href="https://www.cappriciosec.com">www.cappriciosec.com</a>
+  <em>Built by M. Hajmal Irfan — XHIJACKING.</em><br/>
+  <a href="https://github.com/hajmalirfan/XHIJACKING">github.com/hajmalirfan/XHIJACKING</a>
 </p>
-
-
 

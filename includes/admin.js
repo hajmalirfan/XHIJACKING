@@ -3,7 +3,7 @@
  * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
- * Author      : Karthikeyan (https://karthithehacker.com)
+ * Author      : M. Hajmal Irfan (https://github.com/hajmalirfan)
  * GitHub      : https://github.com/hajmalirfan/XHIJACKING
  * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
@@ -40,7 +40,7 @@ const {
   deleteAttack,
 } = require("./dbgateway");
 
-const JWT_SECRET = "cappriciosec@XHIJACKING"; 
+const JWT_SECRET = "xhijacking@hajmalirfan"; 
 const ATTACKS_DIR = path.join(process.cwd(), "db", "attacks");
 let serverInstance = null;
 const PHOTOS_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "xhijacking-photos");
@@ -80,13 +80,9 @@ function startAdminServer(port = 5000) {
 
   app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/", (req, res) => {
-  const authHeader = req.headers.authorization;
-  const token = authHeader?.split(" ")[1];
-
-    return res.redirect("https://cappriciosec.com/camjacking");
-  
-});
+app.get("/", (_req, res) => {
+    return res.sendFile(path.join(__dirname, "public", "index.html"));
+  });
 
 
   app.post("/login", (req, res) => {
