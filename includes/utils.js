@@ -248,10 +248,18 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
 
     let resolved = false;
     let timeoutId = null;
+    let stopping = false;
 
-    const cleanup = () => {
-      if (timeoutId) clearTimeout(timeoutId);
-      if (cf && !cf.killed) {
+    const clearTimer = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+    };
+
+    const stopProcess = () => {
+      stopping = true;
+      if (cf && !cf.killed && cf.exitCode === null) {
         cf.kill("SIGINT");
       }
     };
@@ -263,7 +271,9 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
       const match = text.match(/https:\/\/[^\s|]+\.(trycloudflare\.com|cfargotunnel\.com)/);
       if (match && !resolved) {
         resolved = true;
-        cleanup();
+        // Keep cloudflared running: the tunnel is only usable while this
+        // process stays alive. The caller stops it when the server stops.
+        clearTimer();
         resolve({ url: match[0], process: cf });
       }
     };
@@ -272,9 +282,10 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
     cf.stderr.on("data", onData); // some versions print URL to stderr
 
     cf.on("error", (err) => {
-      cleanup();
+      stopProcess();
       if (!resolved) {
         resolved = true;
+        clearTimer();
         if (err.code === "ENOENT") {
           reject(new Error(CLOUDFLARED_INSTALL_HINT));
         } else {
@@ -286,7 +297,10 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
     cf.on("close", (code) => {
       if (!resolved) {
         resolved = true;
+        clearTimer();
         reject(new Error(`cloudflared exited unexpectedly with code ${code}`));
+      } else if (!stopping) {
+        console.log(`\n[!] Cloudflare tunnel closed unexpectedly (code ${code}). The public link is no longer reachable.`);
       }
     });
 
@@ -294,13 +308,13 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
     timeoutId = setTimeout(() => {
       if (!resolved) {
         resolved = true;
-        cleanup();
+        stopProcess();
         reject(new Error("cloudflared tunnel timeout: no public URL received within 30 seconds"));
       }
     }, 30000);
 
     process.on("SIGINT", () => {
-      cleanup();
+      stopProcess();
       process.exit(0);
     });
   });
