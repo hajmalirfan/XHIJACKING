@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -40,10 +40,10 @@ const {
   deleteAttack,
 } = require("./dbgateway");
 
-const JWT_SECRET = "cappriciosec@CAMJACKING"; 
+const JWT_SECRET = "cappriciosec@XHIJACKING"; 
 const ATTACKS_DIR = path.join(process.cwd(), "db", "attacks");
 let serverInstance = null;
-const PHOTOS_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "camjacking-photos");
+const PHOTOS_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "xhijacking-photos");
 
 
 function startAdminServer(port = 5000) {
@@ -237,7 +237,7 @@ app.get("/", (req, res) => {
 
   app.get("/templates/local", (req, res) => {
     try {
-      const TEMPLATES_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "camjacking-templates");
+      const TEMPLATES_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "xhijacking-templates");
 
       const items = fs.readdirSync(TEMPLATES_DIR, { withFileTypes: true });
 

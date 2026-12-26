@@ -1,23 +1,23 @@
 {
-  "name": "camjacking",
+  "name": "xhijacking",
   "version": "0.0.3",
-  "description": "CamJacking is an open-source ethical hacking and social engineering simulation tool for security awareness and penetration testing. It helps organizations test human negligence, webcam permission abuse, and security posture in real-world scenarios.",
-  "homepage": "https://github.com/Cappricio-Securities/camjacking",
-  "main": "camjacking.js",
+  "description": "Xhijacking is an open-source ethical hacking and social engineering simulation tool for security awareness and penetration testing. It helps organizations test human negligence, webcam permission abuse, and security posture in real-world scenarios.",
+  "homepage": "https://github.com/hajmalirfan/XHIJACKING",
+  "main": "xhijacking.js",
   "bin": {
-    "camjacking": "./camjacking.js",
-    "CamJacking": "./camjacking.js",
-    "cam-jacking": "./camjacking.js"
+    "xhijacking": "./xhijacking.js",
+    "Xhijacking": "./xhijacking.js",
+    "xhi-jacking": "./xhijacking.js"
   },
   "scripts": {
-    "start": "node camjacking.js"
+    "start": "node xhijacking.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cappricio-Securities/camjacking.git"
+    "url": "git+https://github.com/hajmalirfan/XHIJACKING.git"
   },
   "bugs": {
-    "url": "https://github.com/Cappricio-Securities/camjacking/issues"
+    "url": "https://github.com/hajmalirfan/XHIJACKING/issues"
   },
   "author": {
     "name": "Karthikeyan V (karthithehacker)",
@@ -26,7 +26,7 @@
   },
   "license": "MIT",
   "keywords": [
-    "camjacking",
+    "xhijacking",
     "webcam hacking",
     "webcam security",
     "social engineering",
@@ -49,7 +49,7 @@
     "karthithehacker"
   ],
   "files": [
-    "camjacking.js",
+    "xhijacking.js",
     "includes",
     "README.md",
     "LICENSE"
@@ -68,6 +68,7 @@
     "express": "^5.2.1",
     "form-data": "^4.0.5",
     "jsonwebtoken": "^9.0.3",
+    "leaflet": "^1.9.4",
     "lowdb": "^1.0.0",
     "md5": "^2.3.0",
     "multer": "^2.0.2",

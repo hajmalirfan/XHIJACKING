@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Location Share Demo — Consent Dashboard</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-border: #24304a;
+      --text: #e6ecf7;
+      --muted: #93a1bc;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--panel-border);
+      z-index: 1000;
+    }
+    header h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; }
+    header .sub { color: var(--muted); font-size: 12.5px; }
+    .spacer { flex: 1; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .pill.live { color: #86efac; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .pill.live .dot { animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    header a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      padding: 6px 12px;
+      border-radius: 9px;
+    }
+    header a:hover { background: rgba(147, 197, 253, 0.1); }
+    main { flex: 1; display: flex; min-height: 0; }
+    aside {
+      width: 330px;
+      max-width: 42vw;
+      background: var(--panel);
+      border-right: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .aside-head {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .aside-head h2 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .aside-head .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    #shareList { flex: 1; overflow-y: auto; padding: 10px; }
+    .empty {
+      border: 1px dashed var(--panel-border);
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .share-item {
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .share-item:hover { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.06); }
+    .share-item .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+    .share-item .name .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); flex: 0 0 auto;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+    }
+    .share-meta { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .share-meta strong { color: var(--text); font-weight: 600; }
+    #map { flex: 1; min-width: 0; background: #0f172a; z-index: 1; }
+    .leaflet-popup-content { font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+    .leaflet-popup-content strong { font-size: 14px; }
+    .popup-meta { color: #64748b; }
+    .legend {
+      position: absolute;
+      left: 12px;
+      bottom: 22px;
+      z-index: 500;
+      background: rgba(17, 26, 46, 0.92);
+      border: 1px solid var(--panel-border);
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 8px 11px;
+      border-radius: 8px;
+      max-width: 270px;
+      pointer-events: none;
+    }
+    .map-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
+    @media (max-width: 760px) {
+      main { flex-direction: column; }
+      aside { width: 100%; max-width: none; border-right: none; border-bottom: 1px solid var(--panel-border); max-height: 38vh; }
+      #map { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📍 Location Share Demo <span class="sub">· consent-based training dashboard</span></h1>
+    <span class="pill live" id="livePill"><span class="dot"></span>Live</span>
+    <span class="pill" id="countPill">0 active shares</span>
+    <span class="spacer"></span>
+    <a href="/share" target="_blank" rel="noopener">Open share page ↗</a>
+  </header>
+
+  <main>
+    <aside>
+      <div class="aside-head">
+        <h2>Active consented shares</h2>
+        <div class="hint">Only locations shared with an explicit consent click appear here. Revoked shares are removed automatically.</div>
+      </div>
+      <div id="shareList"></div>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="legend">OpenStreetMap tiles · updates every 5s. Demo collects no IP address, camera, or microphone data.</div>
+    </div>
+  </main>
+
+  <script>
+    function loadLeafletFallback(done) {
+      if (window.L) return done();
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      s.onload = function () { done(); };
+      s.onerror = function () { done(new Error("Leaflet could not be loaded.")); };
+      document.body.appendChild(s);
+    }
+  </script>
+  <script src="/vendor/leaflet/leaflet.js" onerror="this.remove()"></script>
+  <script>
+    (function () {
+      const POLL_MS = 5000;
+      const listEl = document.getElementById("shareList");
+      const countPill = document.getElementById("countPill");
+      const livePill = document.getElementById("livePill");
+
+      let map = null;
+      let markersLayer = null;
+      let knownIds = new Set();
+      let didInitialFit = false;
+
+      function initMap() {
+        map = L.map("map", { zoomControl: true }).setView([20, 0], 2);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        refresh();
+        setInterval(refresh, POLL_MS);
+      }
+
+      function fmtTime(iso) {
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? "—" : d.toLocaleString();
+      }
+
+      function makePopup(loc) {
+        const el = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = loc.label;
+        el.appendChild(title);
+
+        const coords = document.createElement("div");
+        coords.textContent = Number(loc.lat).toFixed(5) + ", " + Number(loc.lng).toFixed(5);
+        el.appendChild(coords);
+
+        const acc = document.createElement("div");
+        acc.className = "popup-meta";
+        acc.textContent = "Accuracy ±" + Math.round(loc.accuracy) + " m";
+        el.appendChild(acc);
+
+        const time = document.createElement("div");
+        time.className = "popup-meta";
+        time.textContent = "Shared " + fmtTime(loc.sharedAt);
+        el.appendChild(time);
+
+        return el;
+      }
+
+      function renderList(locations) {
+        listEl.textContent = "";
+        if (!locations.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No active shares yet. Open the share page, read the consent notice, and click “Allow & Share My Location”.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        locations.forEach(function (loc) {
+          const item = document.createElement("div");
+          item.className = "share-item";
+
+          const name = document.createElement("div");
+          name.className = "name";
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          name.appendChild(dot);
+          const nameText = document.createElement("span");
+          nameText.textContent = loc.label;
+          name.appendChild(nameText);
+          item.appendChild(name);
+
+          const meta1 = document.createElement("div");
+          meta1.className = "share-meta";
+          meta1.textContent = Number(loc.lat).toFixed(5) + ", " + Number(loc.lng).toFixed(5) +
+            " · ±" + Math.round(loc.accuracy) + " m";
+          item.appendChild(meta1);
+
+          const meta2 = document.createElement("div");
+          meta2.className = "share-meta";
+          meta2.textContent = "Shared " + fmtTime(loc.sharedAt);
+          item.appendChild(meta2);
+
+          item.addEventListener("click", function () {
+            map.setView([loc.lat, loc.lng], Math.max(map.getZoom(), 14));
+            if (item._marker) item._marker.openPopup();
+          });
+
+          listEl.appendChild(item);
+          item._loc = loc;
+        });
+      }
+
+      function renderMarkers(locations) {
+        markersLayer.clearLayers();
+        const items = listEl.querySelectorAll(".share-item");
+        const bounds = L.latLngBounds([]);
+
+        locations.forEach(function (loc, i) {
+          const marker = L.marker([loc.lat, loc.lng]).addTo(markersLayer);
+          marker.bindPopup(makePopup(loc));
+          bounds.extend([loc.lat, loc.lng]);
+          if (items[i]) items[i]._marker = marker;
+        });
+
+        return bounds;
+      }
+
+      function refresh() {
+        fetch("/api/locations", { cache: "no-store" })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            const locations = Array.isArray(data.locations) ? data.locations : [];
+
+            countPill.textContent = locations.length + (locations.length === 1 ? " active share" : " active shares");
+            livePill.classList.add("live");
+
+            renderList(locations);
+            const bounds = renderMarkers(locations);
+
+            const newIds = locations.filter(function (l) { return !knownIds.has(l.id); });
+            knownIds = new Set(locations.map(function (l) { return l.id; }));
+
+            if (locations.length && bounds.isValid()) {
+              if (!didInitialFit || newIds.length) {
+                map.fitBounds(bounds.pad(0.25), { maxZoom: 15 });
+                didInitialFit = true;
+              }
+            } else if (!locations.length) {
+              didInitialFit = false;
+            }
+          })
+          .catch(function () {
+            livePill.classList.remove("live");
+            livePill.lastChild.textContent = "Reconnecting…";
+          });
+      }
+
+      loadLeafletFallback(function (err) {
+        if (err) {
+          document.getElementById("map").textContent = "Map library failed to load. Check your internet connection.";
+          return;
+        }
+        initMap();
+      });
+    })();
+  </script>
+</body>
+</html>

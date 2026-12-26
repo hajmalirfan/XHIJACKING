@@ -1,12 +1,12 @@
-# Camjacking
-CamJacking is an enterprise-grade security awareness training framework designed to simulate realistic phishing attacks targeting camera permissions and user awareness
+# Xhijacking
+Xhijacking is an enterprise-grade security awareness training framework designed to simulate realistic phishing attacks targeting camera permissions and user awareness
 
 <div align="center">
   
-![Logo](https://github.com/Cappricio-Securities/camjacking/blob/main/images/camjacking.png?raw=true)
-[![GitHub Stars](https://img.shields.io/github/stars/karthi-the-hacker/camjacking?style=for-the-badge&logo=github&color=00ff41&logoColor=white)](https://github.com/karthi-the-hacker/camjacking)
+![Logo](images/xhijacking.png)
+[![GitHub Stars](https://img.shields.io/github/stars/karthi-the-hacker/xhijacking?style=for-the-badge&logo=github&color=00ff41&logoColor=white)](https://github.com/hajmalirfan/XHIJACKING)
 [![MIT License](https://img.shields.io/badge/License-MIT-00ff41?style=for-the-badge)](https://choosealicense.com/licenses/mit/)
-[![npm version](https://img.shields.io/npm/v/camjacking?style=for-the-badge&color=00ff41)](https://www.npmjs.com/package/camjacking)
+[![npm version](https://img.shields.io/npm/v/xhijacking?style=for-the-badge&color=00ff41)](https://www.npmjs.com/package/xhijacking)
 [![Node Version](https://img.shields.io/badge/Node.js-v14+-00ff41?style=for-the-badge&logo=node.js)](https://nodejs.org/)
 
 
@@ -14,9 +14,9 @@ CamJacking is an enterprise-grade security awareness training framework designed
 </div>
 <br>
 
-## 🎯 What is CamJacking?
+## 🎯 What is Xhijacking?
 
-**CamJacking** is an enterprise-grade **security awareness training framework** designed to simulate realistic phishing attacks targeting camera permissions and user awareness. Built for ethical hackers, penetration testers, and security professionals, CamJacking enables organizations to:
+**Xhijacking** is an enterprise-grade **security awareness training framework** designed to simulate realistic phishing attacks targeting camera permissions and user awareness. Built for ethical hackers, penetration testers, and security professionals, Xhijacking enables organizations to:
 
 ✅ **Assess** employee awareness and susceptibility to social engineering  
 ✅ **Train** teams on camera security risks and best practices  
@@ -36,6 +36,7 @@ CamJacking is an enterprise-grade security awareness training framework designed
 - 🔄 **Template Auto-Updating**  Automatically fetch and update phishing templates with the latest designs.
 - 🗂️ **Campaign History & Logs**  View and manage previous campaigns with detailed activity records.
 - 🌐 **Automatic Port Forwarding (Local → Internet)**  Expose local services to the internet automatically for testing and demos.
+- 📍 **Consent-Based Location Share Demo**  A privacy-by-design awareness lab: a visitor must explicitly allow a one-time location share and can revoke it at any time. Opted-in coordinates appear on a Leaflet/OpenStreetMap dashboard. No IP address, camera, microphone, or device identifiers are collected by this module.
 
 <br>
 
@@ -85,12 +86,12 @@ The project relies on the following Node.js packages:
 
 ```bash
 # Install globally
-npm install camjacking -g
+npm install xhijacking -g
 ````
 
 ```bash
-# Start the Camjacking tool
-camjacking
+# Start the Xhijacking tool
+xhijacking
 ```
 
 * Open the Admin page: `https://cappriciosec.com/camjacking`
@@ -102,7 +103,7 @@ camjacking
 | `password` | `string` | `cappriciosec@hacker` |
 
 > 🚨 **Note:**
-> Before opening the webpage, make sure the **Camjacking tool is running locally**.
+> Before opening the webpage, make sure the **Xhijacking tool is running locally**.
 > This URL internally checks `http://localhost:5000` to verify whether the service is running.
 >
 > * If the local service is running, the **login page** will be displayed.
@@ -122,18 +123,38 @@ After logging in with the default credentials, you can **update your username an
 * Go back to the **Admin Dashboard** → Profile / Settings →
   Paste the Chat ID and **save** your profile.
 
-> 💡 **Tip:** Once configured, you’ll receive real-time notifications and alerts from Camjacking directly in Telegram.
+> 💡 **Tip:** Once configured, you’ll receive real-time notifications and alerts from Xhijacking directly in Telegram.
 
 
 
 <br>
 
 
+## 📍 Consent-Based Location Share Demo
+
+This training lab demonstrates **privacy by design** for location sharing:
+
+1. From the main menu choose **`3` → Location Share Demo** and optionally enter a label.
+2. The CLI prints a **share link** (and a local URL plus an optional Cloudflare HTTPS tunnel link) and the **dashboard URL** (`http://localhost:8090/dashboard`).
+3. The visitor opens the share link, reads exactly what will be sent, ticks the consent box, and clicks **Allow & Share My Location**. Nothing is requested or sent on page load.
+4. The dashboard renders the consented snapshot on a **Leaflet + OpenStreetMap** map with a popup for each share, refreshing every 5 seconds.
+5. The visitor can click **Revoke my share**; the marker disappears from the dashboard immediately.
+
+Notes:
+
+- Browser geolocation requires a secure context — use `http://localhost:8090/share` or the HTTPS tunnel link (plain LAN `http://` IPs are blocked by browsers).
+- Only explicitly consented, non-revoked shares are stored, in `db/location-shares.json`.
+- The dashboard and full location feed are **restricted to localhost** for privacy; the tunnel only serves the consent page, consent submission, single-share status, and revoke endpoint.
+- This module is deliberately **not** connected to the phishing/template injection flow; it is a standalone awareness demonstration.
+- The map uses the locally installed `leaflet` package (`npm install`), with a CDN fallback if the local copy is missing.
+
+---
+
 ## 📝 Adding Custom Templates
 
-When the Camjacking tool starts, it automatically clones the template repository from:  
+When the Xhijacking tool starts, it automatically clones the template repository from:  
 `https://github.com/Cappricio-Securities/camjacking-templates`  
-into the local directory: `~/camjacking-templates/`
+into the local directory: `~/xhijacking-templates/`
 
 
 If you already have custom templates in this folder, **they will not be deleted**.  
@@ -146,13 +167,13 @@ Your existing templates will be preserved, and newly updated templates from the 
 You can add your own custom templates by creating a new folder inside:
 
 ```
-~/camjacking-templates/
+~/xhijacking-templates/
 ```
 
 Example structure:
 
 ```
-camjacking-templates/
+xhijacking-templates/
 ├── your-template-name/
 │   ├── index.html
 │   └── index.css
@@ -173,7 +194,7 @@ You can find the complete setup instructions in this repository: `https://github
 
 - The server automatically loads the correct template based on user input or the default configuration.
 - You **do not need to write any extra code** to access the camera or collect data.  
-- Camjacking dynamically injects the required camera access logic into your templates and automatically handles routing to receive captured images.
+- Xhijacking dynamically injects the required camera access logic into your templates and automatically handles routing to receive captured images.
 
 > 💡 **Tip:** Focus only on the HTML/CSS design of your template. The tool handles camera access and data collection for you.
 
@@ -187,14 +208,14 @@ You can find the complete setup instructions in this repository: `https://github
 To start a new campaign, simply run:
 
 ```bash
-camjacking
+xhijacking
 ````
 
 You will be greeted with the main menu:
 
 ```bash
 ┌──(Hacker@linux)-[~]
-└─$ camjacking
+└─$ xhijacking
                                                                          v2.0
 
  ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗
@@ -286,9 +307,9 @@ After the server starts, you will see output similar to the following:
 [+] Bob UUID: 8ad78792-827e-43c0-b36e-4397c0b96e88
 [+] Template selected: instagram
 [+] Admin page URL: https://cappriciosec.com/camjacking/
-[+] Camjacking server running at: http://localhost:8080/?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
-[+] Camjacking server Target URL: https://convert-findings-founder-abroad.trycloudflare.com?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
-[+] Serving files from: /home/Hacker/camjacking-templates/instagram
+[+] Xhijacking server running at: http://localhost:8080/?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
+[+] Xhijacking server Target URL: https://convert-findings-founder-abroad.trycloudflare.com?uuid=8ad78792-827e-43c0-b36e-4397c0b96e88
+[+] Serving files from: /home/Hacker/xhijacking-templates/instagram
 [+] Created At: 2026-02-25 01:11:11
 
 [+] Enter x to stop the server
@@ -310,13 +331,13 @@ When a user opens the target URL, activity will be logged automatically:
 [+] IP Address: ███████████████████
 [+] User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36
 [+] Log Timestamp: 2026-02-24T19:44:21.751Z
-[+] Saved file: /home/Hacker/camjacking-photos/8ad78792-827e-43c0-b36e-4397c0b96e88/1771962261751.jpg
+[+] Saved file: /home/Hacker/xhijacking-photos/8ad78792-827e-43c0-b36e-4397c0b96e88/1771962261751.jpg
 ```
 
 * Captured images are saved under:
 
 ```bash
-~/camjacking-photos/<TARGET-UUID>/
+~/xhijacking-photos/<TARGET-UUID>/
 ```
 
 * All logs and media can also be viewed in the **Admin Dashboard**.

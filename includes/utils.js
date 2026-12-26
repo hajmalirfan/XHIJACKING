@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -51,10 +51,13 @@ async function createattack(name, rl,mainMenu) {
     
     const stop = startLoader("Starting server");
     let publicUrl = null;
+    let tunnelProcess = null;
     try {
-      publicUrl = await startCloudflareTunnel("http://localhost:8080");
+      const tunnel = await startCloudflareTunnel("http://localhost:8080");
+      publicUrl = tunnel.url;
+      tunnelProcess = tunnel.process;
     } catch (e) {
-      console.error("Failed to start tunnel:", e);
+      console.error("Failed to start tunnel:", e.message);
     }
     stop(); 
     mainbanner();
@@ -62,16 +65,16 @@ async function createattack(name, rl,mainMenu) {
     console.log(`[+] ${ORANGE}${name}${RESET} UUID: ${ORANGE}${uuid}${RESET}`);
     console.log(`[+] Template selected: ${ORANGE}${result.name}${RESET}`);
     console.log(`[+] Admin page URL: ${ORANGE}http://localhost:5000/${RESET}`);
-    console.log(`[+] Camjacking server running at: ${ORANGE}http://localhost:8080/?uuid=${uuid}${RESET}`);
+    console.log(`[+] Xhijacking server running at: ${ORANGE}http://localhost:8080/?uuid=${uuid}${RESET}`);
 
     if (publicUrl) {
-      console.log(`[+] Camjacking server Target URL: ${ORANGE}${publicUrl}?uuid=${uuid}${RESET}`);
+      console.log(`[+] Xhijacking server Target URL: ${ORANGE}${publicUrl}?uuid=${uuid}${RESET}`);
     }
 
     console.log(`[+] Serving files from: ${ORANGE}${result.path}${RESET}`);
     console.log(`[+] Created At: ${ORANGE}${currentDateTime}${RESET}`);
 
-    const server = phishingServer(name,publicUrl,result.name,result.path, 8080, rl, mainMenu);
+    const server = phishingServer(name,publicUrl,result.name,result.path, 8080, rl, mainMenu, tunnelProcess);
       
     
  
@@ -88,12 +91,15 @@ async function resumeattack(name,template,uuid, currentDateTime,rl,mainMenu) {
     const templates = ensureTemplatesRepo();
     const stop = startLoader("Starting server");
     let publicUrl = null;
+    let tunnelProcess = null;
     const finalpath = templates + "/" + template;
     console.log(finalpath);
     try {
-      publicUrl = await startCloudflareTunnel("http://localhost:8080");
+      const tunnel = await startCloudflareTunnel("http://localhost:8080");
+      publicUrl = tunnel.url;
+      tunnelProcess = tunnel.process;
     } catch (e) {
-      console.error("Failed to start tunnel:", e);
+      console.error("Failed to start tunnel:", e.message);
     }
     stop(); 
     mainbanner();
@@ -101,16 +107,16 @@ async function resumeattack(name,template,uuid, currentDateTime,rl,mainMenu) {
     console.log(`[+] ${ORANGE}${name}${RESET} UUID: ${ORANGE}${uuid}${RESET}`);
     console.log(`[+] Template selected: ${ORANGE}${template}${RESET}`);
     console.log(`[+] Admin page URL: ${ORANGE}https://cappriciosec.com/camjacking${RESET}`);
-    console.log(`[+] Camjacking server running at: ${ORANGE}http://localhost:8080/?uuid=${uuid}${RESET}`);
+    console.log(`[+] Xhijacking server running at: ${ORANGE}http://localhost:8080/?uuid=${uuid}${RESET}`);
 
     if (publicUrl) {
-      console.log(`[+] Camjacking server Target URL: ${ORANGE}${publicUrl}?uuid=${uuid}${RESET}`);
+      console.log(`[+] Xhijacking server Target URL: ${ORANGE}${publicUrl}?uuid=${uuid}${RESET}`);
     }
 
     console.log(`[+] Serving files from: ${ORANGE}${finalpath}${RESET}`);
     console.log(`[+] Created At: ${ORANGE}${currentDateTime}${RESET}`);
 
-    const server = phishingServer(name,publicUrl,template,finalpath, 8080, rl, mainMenu);
+    const server = phishingServer(name,publicUrl,template,finalpath, 8080, rl, mainMenu, tunnelProcess);
   
   }
 
@@ -184,32 +190,100 @@ ${RESET}┡━━━━╇━━━━━━━━━━━━━━━━╇━
 
 
 
+function findCloudflared() {
+  const { execSync } = require("child_process");
+  const fs = require("fs");
+  const path = require("path");
+
+  // 1. Check if cloudflared is in PATH
+  try {
+    execSync("where cloudflared", { stdio: "ignore" });
+    return "cloudflared";
+  } catch (_) { /* not in PATH */ }
+
+  // 2. Common Windows install locations
+  const candidates = [
+    "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+    "C:\\Program Files\\cloudflared\\cloudflared.exe",
+    "C:\\Program Files\\Cloudflare\\cloudflared\\cloudflared.exe",
+    path.join(process.env.USERPROFILE || "", ".cloudflared", "cloudflared.exe")
+  ];
+
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+
+  return null;
+}
+
 function startCloudflareTunnel(localUrl = "http://localhost:8080") {
   return new Promise((resolve, reject) => {
-    const cf = spawn("cloudflared", ["tunnel", "--url", localUrl], {
-      stdio: ["ignore", "pipe", "pipe"] // silence default output
+    const cfPath = findCloudflared();
+
+    if (!cfPath) {
+      reject(new Error("cloudflared is not installed. Install it from: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation#install-via-msi"));
+      return;
+    }
+
+    const cf = spawn(cfPath, ["tunnel", "--url", localUrl], {
+      stdio: ["ignore", "pipe", "pipe"]
     });
 
     let resolved = false;
+    let timeoutId = null;
+
+    const cleanup = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (cf && !cf.killed) {
+        cf.kill("SIGINT");
+      }
+    };
 
     const onData = (data) => {
       const text = data.toString();
 
-      // Match any trycloudflare URL
-      const match = text.match(/https:\/\/[^\s|]+\.trycloudflare\.com/);
+      // Match trycloudflare and other cloudflared tunnel URLs
+      const match = text.match(/https:\/\/[^\s|]+\.(trycloudflare\.com|cfargotunnel\.com)/);
       if (match && !resolved) {
         resolved = true;
-        resolve(match[0]);
+        cleanup();
+        resolve({ url: match[0], process: cf });
       }
     };
 
     cf.stdout.on("data", onData);
     cf.stderr.on("data", onData); // some versions print URL to stderr
 
-    cf.on("error", reject);
+    cf.on("error", (err) => {
+      cleanup();
+      if (!resolved) {
+        resolved = true;
+        if (err.code === "ENOENT") {
+          reject(new Error("cloudflared is not installed. Install it from: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation#install-via-msi"));
+        } else {
+          reject(new Error(`cloudflared failed to start: ${err.message}`));
+        }
+      }
+    });
+
+    cf.on("close", (code) => {
+      if (!resolved) {
+        resolved = true;
+        reject(new Error(`cloudflared exited unexpectedly with code ${code}`));
+      }
+    });
+
+    // 30 second timeout so the tool doesn't hang forever
+    timeoutId = setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        cleanup();
+        reject(new Error("cloudflared tunnel timeout: no public URL received within 30 seconds"));
+      }
+    }, 30000);
 
     process.on("SIGINT", () => {
-      cf.kill("SIGINT");
+      cleanup();
       process.exit(0);
     });
   });
@@ -217,4 +291,4 @@ function startCloudflareTunnel(localUrl = "http://localhost:8080") {
 
 
 
-module.exports = { createattack ,showSelectTargetMenu,resumeattack};
+module.exports = { createattack ,showSelectTargetMenu,resumeattack,startCloudflareTunnel};

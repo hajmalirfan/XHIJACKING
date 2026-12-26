@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Location Share — Consent Required</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-border: #24304a;
+      --text: #e6ecf7;
+      --muted: #93a1bc;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #16233f 0%, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 24px; margin: 0 0 10px; line-height: 1.25; }
+    p { color: var(--muted); line-height: 1.55; margin: 0 0 14px; font-size: 14.5px; }
+    .panel {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 16px 0;
+    }
+    .panel h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .panel ul { margin: 0; padding-left: 20px; color: var(--text); font-size: 14px; line-height: 1.7; }
+    .panel li::marker { color: var(--accent); }
+    .consent-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 18px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .consent-row input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 18px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.05s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:not(:disabled):hover { background: #4ade80; }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--panel-border); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .status {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; background: rgba(34, 197, 94, 0.08); }
+    .status.err { border-color: rgba(239, 68, 68, 0.45); color: #fecaca; background: rgba(239, 68, 68, 0.08); }
+    .status.warn { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
+    .result {
+      margin-top: 18px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.06);
+      border-radius: 10px;
+      padding: 16px;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result h2 { margin: 0 0 10px; font-size: 15px; color: #86efac; }
+    .coords { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+    .coord { background: rgba(0, 0, 0, 0.25); border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 12px; }
+    .coord .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .coord .v { font-size: 15px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+    .footnote { font-size: 12.5px; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+    code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Consent Required</span>
+    <h1>Location Share Demo</h1>
+    <p>
+      This is a security-awareness demonstration. Your location is only shared if
+      <strong>you explicitly allow it</strong> below. Nothing is requested or sent
+      when this page loads.
+    </p>
+
+    <section class="panel">
+      <h2>What will be shared if you allow</h2>
+      <ul>
+        <li>Your current latitude and longitude (one snapshot, not continuous tracking)</li>
+        <li>The accuracy radius reported by your browser</li>
+        <li>The timestamp of the share and the demo label: <strong id="labelText">Demo participant</strong></li>
+      </ul>
+      <h2 style="margin-top: 14px;">What is NOT collected</h2>
+      <ul>
+        <li>No IP address, user-agent, camera, microphone, or device identifiers</li>
+        <li>No background or repeat location updates</li>
+      </ul>
+    </section>
+
+    <label class="consent-row">
+      <input type="checkbox" id="consentCheck" />
+      <span>
+        I understand and consent to sharing my current location with the local demo
+        dashboard. I can revoke this share at any time.
+      </span>
+    </label>
+
+    <div class="actions">
+      <button id="allowBtn" class="btn-primary" disabled>Allow &amp; Share My Location</button>
+      <button id="denyBtn" class="btn-ghost">No thanks</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="result" class="result" aria-live="polite">
+      <h2>✓ Location shared with your consent</h2>
+      <div class="coords">
+        <div class="coord"><div class="k">Latitude</div><div class="v" id="resLat">—</div></div>
+        <div class="coord"><div class="k">Longitude</div><div class="v" id="resLng">—</div></div>
+        <div class="coord"><div class="k">Accuracy</div><div class="v" id="resAcc">—</div></div>
+        <div class="coord"><div class="k">Shared at</div><div class="v" id="resTime">—</div></div>
+      </div>
+      <button id="revokeBtn" class="btn-danger">Revoke my share</button>
+    </section>
+
+    <p class="footnote">
+      Demo only. Shared data lives in a local JSON file (<code>db/location-shares.json</code>)
+      and is visible at the admin dashboard while the share is active.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "xhijacking.locationShare";
+      const params = new URLSearchParams(window.location.search);
+      const label = (params.get("label") || "Demo participant").slice(0, 80);
+
+      const consentCheck = document.getElementById("consentCheck");
+      const allowBtn = document.getElementById("allowBtn");
+      const denyBtn = document.getElementById("denyBtn");
+      const statusEl = document.getElementById("status");
+      const resultEl = document.getElementById("result");
+      const revokeBtn = document.getElementById("revokeBtn");
+      const labelText = document.getElementById("labelText");
+
+      labelText.textContent = label;
+      document.title = "Location Share — Consent Required";
+
+      let currentShareId = null;
+
+      function setStatus(message, kind) {
+        statusEl.textContent = message;
+        statusEl.className = "status show" + (kind ? " " + kind : "");
+      }
+
+      function clearStatus() {
+        statusEl.className = "status";
+        statusEl.textContent = "";
+      }
+
+      function fmtTime(iso) {
+        const d = new Date(iso);
+        return isNaN(d.getTime()) ? "—" : d.toLocaleString();
+      }
+
+      function showResult(share) {
+        document.getElementById("resLat").textContent = Number(share.lat).toFixed(6);
+        document.getElementById("resLng").textContent = Number(share.lng).toFixed(6);
+        document.getElementById("resAcc").textContent =
+          share.accuracy != null ? Math.round(share.accuracy) + " m" : "—";
+        document.getElementById("resTime").textContent = fmtTime(share.sharedAt);
+        resultEl.classList.add("show");
+        currentShareId = share.id;
+      }
+
+      function hideResult() {
+        resultEl.classList.remove("show");
+        currentShareId = null;
+      }
+
+      function storeShare(share) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ id: share.id, sharedAt: share.sharedAt })
+          );
+        } catch (_) { /* storage unavailable — revocation still possible in-page */ }
+      }
+
+      function clearStoredShare() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      }
+
+      function readStoredShare() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      if (!window.isSecureContext) {
+        setStatus(
+          "Heads-up: browser geolocation requires HTTPS or localhost. Open the demo via localhost or the HTTPS tunnel link.",
+          "warn"
+        );
+      }
+
+      consentCheck.addEventListener("change", function () {
+        allowBtn.disabled = !consentCheck.checked;
+      });
+
+      denyBtn.addEventListener("click", function () {
+        clearStatus();
+        hideResult();
+        setStatus("You denied location access. Nothing was shared.", "ok");
+      });
+
+      allowBtn.addEventListener("click", function () {
+        if (!consentCheck.checked) return;
+
+        if (!("geolocation" in navigator)) {
+          setStatus("This browser does not support geolocation. Nothing was shared.", "err");
+          return;
+        }
+
+        clearStatus();
+        hideResult();
+        setStatus("Waiting for your browser's location permission prompt…", "");
+
+        navigator.geolocation.getCurrentPosition(
+          async function (position) {
+            try {
+              const payload = {
+                consent: true,
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                accuracy: position.coords.accuracy,
+                label: label
+              };
+
+              const res = await fetch("/api/consent", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+
+              const data = await res.json().catch(function () { return {}; });
+              if (!res.ok) {
+                throw new Error(data.error || "The demo server rejected the share.");
+              }
+
+              clearStatus();
+              setStatus("Shared with your explicit consent. You can revoke it below.", "ok");
+              showResult(data.share);
+              storeShare(data.share);
+            } catch (err) {
+              setStatus("Could not complete the share: " + err.message, "err");
+            }
+          },
+          function (err) {
+            const messages = {
+              1: "Permission denied — nothing was shared.",
+              2: "Location unavailable — nothing was shared.",
+              3: "Timed out waiting for location — nothing was shared."
+            };
+            setStatus(messages[err.code] || "Location request failed — nothing was shared.", "err");
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 }
+        );
+      });
+
+      revokeBtn.addEventListener("click", async function () {
+        const id = currentShareId || (readStoredShare() || {}).id;
+        if (!id) {
+          hideResult();
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/revoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: id })
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok && res.status !== 404) {
+            throw new Error(data.error || "Revocation failed.");
+          }
+          clearStoredShare();
+          hideResult();
+          setStatus("Share revoked. Your location no longer appears on the dashboard.", "ok");
+        } catch (err) {
+          setStatus("Could not revoke: " + err.message, "err");
+        }
+      });
+
+      // If the visitor already shared from this browser, offer a revoke control.
+      (async function restoreExisting() {
+        const stored = readStoredShare();
+        if (!stored || !stored.id) return;
+        try {
+          const res = await fetch("/api/share/" + encodeURIComponent(stored.id));
+          const data = await res.json();
+          if (data.active && data.share) {
+            showResult(data.share);
+            setStatus("You have an active share from an earlier visit. You can revoke it below.", "");
+          } else {
+            clearStoredShare();
+          }
+        } catch (_) { /* offline — leave storage intact */ }
+      })();
+    })();
+  </script>
+</body>
+</html>

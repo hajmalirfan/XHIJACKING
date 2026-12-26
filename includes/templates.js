@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -40,8 +40,8 @@ const TEMPLATE_REPO = "https://github.com/Cappricio-Securities/camjacking-templa
 
 function ensureTemplatesRepo() {
   const homeDir = os.homedir();
-  const templatesPath = path.join(homeDir, "camjacking-templates");
-  const tempPath = path.join(homeDir, "camjacking-templates-latest");
+  const templatesPath = path.join(homeDir, "xhijacking-templates");
+  const tempPath = path.join(homeDir, "xhijacking-templates-latest");
 
   if (!fs.existsSync(templatesPath)) {
     console.log("\n[+] Templates folder not found. Cloning fresh repo...");
@@ -168,7 +168,7 @@ function showTemplateMenuAndSelect(rl) {
         return resolve({ action: "retry" });
       }
 
-      const fullPath = path.join(os.homedir(), "camjacking-templates", templates[index]);
+      const fullPath = path.join(os.homedir(), "xhijacking-templates", templates[index]);
 
       resolve({
         action: "select",

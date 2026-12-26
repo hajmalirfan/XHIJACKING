@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -39,12 +39,12 @@ function mainbanner(version = "v2.0") {
   const banner = `
                                                                          ${version}
 ${ORANGE}
- ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗ 
-██╔════╝██╔══██╗████╗ ████║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝ 
-██║     ███████║██╔████╔██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
-██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
-╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
- ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
+ ██╗  ██╗██╗  ██╗██╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗ 
+ ╚██╗██╔╝██║  ██║██║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝ 
+  ╚███╔╝ ███████║██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
+  ██╔██╗ ██╔══██║██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
+ ██╔╝ ██╗██║  ██║██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
+ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
                                                     ${RESET}     Author: @karthithehacker
                                                          Website: karthithehacker.com
    
@@ -61,12 +61,12 @@ function showBanner(version = "v2.0") {
   const banner = `
                                                                          ${version}
 ${ORANGE}
- ██████╗ █████╗ ███╗   ███╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗ 
-██╔════╝██╔══██╗████╗ ████║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝ 
-██║     ███████║██╔████╔██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
-██║     ██╔══██║██║╚██╔╝██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
-╚██████╗██║  ██║██║ ╚═╝ ██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
- ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝
+ ██╗  ██╗██╗  ██╗██╗     ██╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗ ██████╗ 
+ ╚██╗██╔╝██║  ██║██║     ██║██╔══██╗██╔════╝██║ ██╔╝██║████╗  ██║██╔════╝ 
+  ╚███╔╝ ███████║██║     ██║███████║██║     █████╔╝ ██║██╔██╗ ██║██║  ███╗
+  ██╔██╗ ██╔══██║██║██   ██║██╔══██║██║     ██╔═██╗ ██║██║╚██╗██║██║   ██║
+ ██╔╝ ██╗██║  ██║██║╚█████╔╝██║  ██║╚██████╗██║  ██╗██║██║ ╚████║╚██████╔╝
+ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
                                                     ${RESET}     Author: @karthithehacker
                                                          Website: karthithehacker.com
 
@@ -76,6 +76,7 @@ ${RESET}┃ No. ┃ Option                   ┃
 ${RESET}┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 ${RESET}│${RED} 1   ${RESET}│🎯 Create new Target  ${RESET}    │
 ${RESET}│${RED} 2   ${RESET}│📂 Select Existing Target │
+${RESET}│${RED} 3   ${RESET}│📍 Location Share Demo    │
 ${RESET}│${RED} 0  ${RESET} │❌ Quit                   │
 ${RESET}└─────┴──────────────────────────┘
 `;

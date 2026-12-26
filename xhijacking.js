@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Camjacking - Camera Awareness & Security Training Toolkit (CLI)
+ * Xhijacking - Camera Awareness & Security Training Toolkit (CLI)
  * ---------------------------------------------------------------
  *
  * Author      : Karthikeyan (https://karthithehacker.com)
- * GitHub      : https://github.com/karthi-the-hacker/camjacking
- * Project     : camjacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
+ * GitHub      : https://github.com/hajmalirfan/XHIJACKING
+ * Project     : xhijacking - A CLI framework for camera security awareness, phishing simulation, and cybersecurity training labs.
  *
  * License     : Open-source — strictly for educational, awareness, and authorized security training purposes ONLY.
  *
@@ -25,6 +25,7 @@
 
 const { showBanner } = require('./includes/banner');
 const { createattack,showSelectTargetMenu ,resumeattack } = require('./includes/utils');   
+const { startLocationShareDemo } = require('./includes/location-share');
 const {sleep } = require('./includes/const');
 const readline = require("readline");
 const { startAdminServer } = require("./includes/admin");
@@ -65,6 +66,9 @@ function mainMenu() {
       );
       
     } 
+    else if (choice === "3") {
+      startLocationShareDemo(rl, mainMenu);
+    }
     else if (choice === "0") {
       rl.close();
       process.exit(0);
