@@ -51,6 +51,7 @@
   "files": [
     "xhijacking.js",
     "includes",
+    "templates",
     "README.md",
     "LICENSE"
   ],

@@ -33,49 +33,65 @@ const readline = require("readline");
 const { execSync } = require("child_process");
 const { get } = require('http');
 
-// Optional: point this at your own template repository via env var.
-// If unset, the tool uses the local ~/xhijacking-templates folder only.
+// Bundled templates ship with the project so it works out of the box.
+const BUNDLED_TEMPLATES_DIR = path.join(__dirname, "..", "templates");
+
+// Optional: point this at your own template repository via env var to sync
+// additional templates into ~/xhijacking-templates.
 const TEMPLATE_REPO = process.env.XHIJACKING_TEMPLATES_REPO || "";
 
+function syncBundledTemplates(templatesPath) {
+  if (!fs.existsSync(BUNDLED_TEMPLATES_DIR)) return;
 
+  const entries = fs
+    .readdirSync(BUNDLED_TEMPLATES_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."));
 
+  let copied = 0;
+  for (const entry of entries) {
+    const src = path.join(BUNDLED_TEMPLATES_DIR, entry.name);
+    const dest = path.join(templatesPath, entry.name);
+    if (!fs.existsSync(dest)) {
+      fs.cpSync(src, dest, { recursive: true });
+      copied++;
+    }
+  }
+
+  if (copied > 0) {
+    console.log(`[+] Added ${copied} bundled template(s) to ${templatesPath}`);
+  }
+}
 
 function ensureTemplatesRepo() {
   const homeDir = os.homedir();
   const templatesPath = path.join(homeDir, "xhijacking-templates");
   const tempPath = path.join(homeDir, "xhijacking-templates-latest");
 
-  if (!fs.existsSync(templatesPath)) {
-    if (!TEMPLATE_REPO) {
-      fs.mkdirSync(templatesPath, { recursive: true });
-      console.log(`\n[i] Created templates folder: ${templatesPath}`);
-      console.log("[i] Add template folders there, or set XHIJACKING_TEMPLATES_REPO to a git repo URL to sync them automatically.");
-      return templatesPath;
-    }
-    console.log("\n[+] Templates folder not found. Cloning fresh repo...");
-    execSync(`git clone ${TEMPLATE_REPO} ${templatesPath}`, { stdio: "inherit" });
-  } else if (TEMPLATE_REPO) {
-    console.log("\n[+] Templates folder exists. Fetching latest templates...");
+  fs.mkdirSync(templatesPath, { recursive: true });
+  syncBundledTemplates(templatesPath);
 
-    // Remove old temp folder if exists
+  if (TEMPLATE_REPO) {
+    console.log("\n[+] Fetching latest templates from custom repository...");
+
     if (fs.existsSync(tempPath)) {
       fs.rmSync(tempPath, { recursive: true, force: true });
     }
 
-    // Clone latest repo to temp
     execSync(`git clone ${TEMPLATE_REPO} ${tempPath}`, { stdio: "inherit" });
 
-    fs.readdirSync(tempPath).forEach((item) => {
-      const src = path.join(tempPath, item);
-      const dest = path.join(templatesPath, item);
+    fs.readdirSync(tempPath, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+      .forEach((entry) => {
+        const src = path.join(tempPath, entry.name);
+        const dest = path.join(templatesPath, entry.name);
 
-      if (!fs.existsSync(dest)) {
-        fs.cpSync(src, dest, { recursive: true });
-        console.log(`[+] New template added: ${item}`);
-      } else {
-        console.log(`[!] Skipped existing template: ${item}`);
-      }
-    });
+        if (!fs.existsSync(dest)) {
+          fs.cpSync(src, dest, { recursive: true });
+          console.log(`[+] New template added: ${entry.name}`);
+        } else {
+          console.log(`[!] Skipped existing template: ${entry.name}`);
+        }
+      });
 
     fs.rmSync(tempPath, { recursive: true, force: true });
   }
@@ -176,7 +192,7 @@ function showTemplateMenuAndSelect(rl) {
         return resolve({ action: "retry" });
       }
 
-      const fullPath = path.join(os.homedir(), "xhijacking-templates", templates[index]);
+      const fullPath = path.join(ensureTemplatesRepo(), templates[index]);
 
       resolve({
         action: "select",

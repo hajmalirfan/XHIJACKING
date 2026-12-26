@@ -33,7 +33,7 @@ Xhijacking is an enterprise-grade security awareness training framework designed
 - 📸 **Camera Phishing**  Create realistic camera capture pages for security awareness and testing.
 - 🖥️ **Admin Dashboard (GUI Panel)**  Manage campaigns, view logs, and monitor activity through a web-based interface.
 - 🤖 **Optional Telegram Relay**  Send real-time alerts and captured data to your own TELEGRAM_RELAY_URL endpoint if configured.
-- 🔄 **Template Auto-Updating**  Automatically fetch and update phishing templates with the latest designs.
+- 🔄 **Bundled Templates**  Includes ready-to-use templates and optional sync from your own template repository.
 - 🗂️ **Campaign History & Logs**  View and manage previous campaigns with detailed activity records.
 - 🌐 **Automatic Port Forwarding (Local → Internet)**  Expose local services to the internet automatically for testing and demos.
 - 📍 **Consent-Based Location Share Demo**  A privacy-by-design awareness lab: a visitor must explicitly allow a one-time location share and can revoke it at any time. Opted-in coordinates appear on a Leaflet/OpenStreetMap dashboard. No IP address, camera, microphone, or device identifiers are collected by this module.
@@ -144,9 +144,16 @@ Notes:
 
 ---
 
-## 📝 Adding Custom Templates
+## 📝 Templates
 
-Templates live in a local folder: `~/xhijacking-templates/`. On first run the folder is created automatically. Add your own template folders there, or sync them from your own git repository by setting an environment variable before starting:
+Xhijacking ships with bundled templates in the repository `templates/` folder:
+
+- `discord`
+- `GoogleMeet`
+- `Instagram_Camera`
+- `Telegram_Camera`
+
+On first run, the bundled templates are copied into `~/xhijacking-templates/` automatically, so the tool works offline right away. Add your own template folders to `~/xhijacking-templates/` or to the repository `templates/` folder, or sync extra templates from your own git repository by setting an environment variable before starting:
 
 ```bash
 export XHIJACKING_TEMPLATES_REPO="https://github.com/<you>/<your-templates-repo>.git"

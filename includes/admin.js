@@ -39,6 +39,7 @@ const {
   getAttack,
   deleteAttack,
 } = require("./dbgateway");
+const { ensureTemplatesRepo } = require("./templates");
 
 const JWT_SECRET = "xhijacking@hajmalirfan"; 
 const ATTACKS_DIR = path.join(process.cwd(), "db", "attacks");
@@ -233,7 +234,7 @@ app.get("/", (_req, res) => {
 
   app.get("/templates/local", (req, res) => {
     try {
-      const TEMPLATES_DIR = path.join(process.env.HOME || process.env.USERPROFILE, "xhijacking-templates");
+      const TEMPLATES_DIR = ensureTemplatesRepo();
 
       const items = fs.readdirSync(TEMPLATES_DIR, { withFileTypes: true });
 
