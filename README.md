@@ -345,7 +345,7 @@ Make sure the tool is still running, the dashboard is open at `http://localhost:
 
 - GitHub: [@hajmalirfan](https://github.com/hajmalirfan)
 - Repository: [hajmalirfan/XHIJACKING](https://github.com/hajmalirfan/XHIJACKING)
-- Email: [hajmalirfan@gmail.com](mailto:hajmalirfan@gmail.com)
+- Email: [kinghajmalirfan@gmail.com](mailto:hajmalirfan@gmail.com)
 
 ---
 
